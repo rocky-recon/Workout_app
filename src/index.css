@@ -1,0 +1,238 @@
+/* Design tokens. Dark by default (gym-friendly); light mode for bright screens. */
+:root {
+  --bg: #0f1115;
+  --surface: #181b22;
+  --surface-2: #20242d;
+  --line: #2b303b;
+  --text: #e9ebf0;
+  --muted: #9aa1ae;
+  --accent: #ff5a1f;
+  --accent-soft: rgb(255 90 31 / 0.14);
+
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display: "Arial Narrow", "Roboto Condensed", "Segoe UI", system-ui, sans-serif;
+  --radius: 16px;
+
+  color-scheme: dark light;
+  font: 17px/1.55 var(--sans);
+  color: var(--text);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --surface-2: #eef0f3;
+    --line: #dde1e7;
+    --text: #14161b;
+    --muted: #5b6270;
+    --accent: #d9430b;
+    --accent-soft: rgb(217 67 11 / 0.1);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  line-height: 1.1;
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* ---------- Layout ---------- */
+.app {
+  width: min(680px, 100% - 2rem);
+  margin-inline: auto;
+  padding: 2.5rem 0 3rem;
+  display: grid;
+  gap: 1.75rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.app-header h1 {
+  font-size: clamp(2.2rem, 7vw, 3.25rem);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.app-main {
+  display: grid;
+  gap: 1rem;
+}
+
+.app-footer {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ---------- Day picker ---------- */
+.day-picker {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.day-label {
+  display: grid;
+  text-align: center;
+}
+.day-label time {
+  font-weight: 600;
+}
+.day-eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.icon-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.today-btn {
+  grid-column: 1 / -1;
+  justify-self: center;
+  padding: 0.3rem 0.9rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* ---------- Workout card ---------- */
+.workout-card {
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.workout-card.empty {
+  border-top-color: var(--line);
+  color: var(--muted);
+}
+
+.workout-head h2 {
+  font-size: clamp(1.6rem, 5vw, 2.1rem);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+.tag {
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.tag-source {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.workout-block h3 {
+  margin-bottom: 0.4rem;
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.workout-block ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.35rem;
+}
+.workout-block li {
+  padding: 0.6rem 0.85rem;
+  background: var(--surface-2);
+  border-radius: 10px;
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+
+.run-callout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 1px dashed var(--accent);
+  border-radius: 12px;
+}
+.coming-soon {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.workout-notes {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
