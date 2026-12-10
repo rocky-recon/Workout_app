@@ -2,11 +2,20 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Icon } from "./Icons.jsx";
 import { LABELS, OPTIONS } from "../lib/settings.js";
 
-// Display settings behind a disclosure button. Escape closes it and returns focus.
+// Display settings behind a disclosure button. Three ways to close it, so it
+// works on phones (no Escape key) as well as keyboards:
+//   - Escape or the Done button: closes and returns focus to the Display button
+//   - a tap or click outside: closes and leaves focus where the visitor tapped
 export default function SettingsPanel({ settings, onChange }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
+  const rootRef = useRef(null);
   const buttonRef = useRef(null);
+
+  const closeAndReturnFocus = () => {
+    setOpen(false);
+    buttonRef.current?.focus();
+  };
 
   useEffect(() => {
     if (!open) return undefined;
@@ -16,12 +25,19 @@ export default function SettingsPanel({ settings, onChange }) {
         buttonRef.current?.focus();
       }
     };
+    const onPointerDown = (event) => {
+      if (!rootRef.current?.contains(event.target)) setOpen(false);
+    };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
   }, [open]);
 
   return (
-    <div className="settings">
+    <div className="settings" ref={rootRef}>
       <button
         ref={buttonRef}
         type="button"
@@ -74,6 +90,9 @@ export default function SettingsPanel({ settings, onChange }) {
           </span>
         </label>
         <p className="settings-note">Saved in this browser only. Nothing is sent anywhere.</p>
+        <button type="button" className="settings-done" onClick={closeAndReturnFocus}>
+          Done
+        </button>
       </section>
     </div>
   );

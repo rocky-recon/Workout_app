@@ -433,6 +433,9 @@ legend {
    ========================================================================== */
 .settings {
   position: relative;
+  /* Stays on the right even when the header wraps onto two lines (phones),
+     so the panel never opens toward the left edge of the screen. */
+  margin-inline-start: auto;
 }
 .settings-btn {
   display: inline-flex;
@@ -465,6 +468,33 @@ legend {
 }
 .settings-panel[hidden] {
   display: none;
+}
+
+/* Phones: the panel spans the header's full width instead of hanging off the
+   button, so it always fits between the screen edges at any text size. */
+@media (max-width: 40em) {
+  .app-header {
+    position: relative;
+  }
+  .settings {
+    position: static;
+  }
+  .settings-panel {
+    left: 0;
+    right: 0;
+    width: auto;
+  }
+}
+
+.settings-done {
+  justify-self: end;
+  min-height: 2.75rem;
+  padding: 0.4rem 1.1rem;
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
 }
 
 .choice {
