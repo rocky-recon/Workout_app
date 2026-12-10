@@ -28,6 +28,8 @@ const securityHeaders = {
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Relative asset paths, so the build works at rocky-recon.github.io/Workout_app/.
+  base: './',
   plugins: [react(), securityHeaders],
   // No PostCSS plugins are used. An inline (empty) config stops Vite from searching
   // parent folders, where a stray empty package.json on the Desktop breaks the build.
