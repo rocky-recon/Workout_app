@@ -1,17 +1,25 @@
 /* ==========================================================================
-   Design tokens
-   Every text/background pair below was checked for WCAG AA contrast (4.5:1+).
-   Themes: dark (default), light, high contrast. "Match device" follows the OS.
+   Design tokens: "Pismo" palette
+   Dark is Pismo Beach at dusk (deep Pacific navy); Light is a misty morning.
+   Two accents with fixed jobs, so color always means the same thing:
+     --accent (Pacific blue): everything you can press or have selected
+     --sunset (sunset coral): today and brand moments only
+   Every pair was checked for WCAG AA: text 4.5:1+, borders and outlines 3:1+.
+   Blue and sunset also stay distinct under red-green and blue-yellow color
+   blindness, and meaning is never carried by color alone (icons + words).
+   High contrast keeps black, white and yellow: legibility over mood.
    ========================================================================== */
 :root {
-  --bg: #0f1115;
-  --surface: #181b22;
-  --surface-2: #20242d;
-  --line: #3a404c;
-  --text: #e9ebf0;
-  --muted: #a3aab6;
-  --accent: #ff6a33;
-  --on-accent: #0f1115;
+  --bg: #0c1a24;
+  --surface: #13242f;
+  --surface-2: #1b3140;
+  --line: #5f8191;
+  --text: #e8f1f4;
+  --muted: #a3bac4;
+  --accent: #5cc8e0;
+  --on-accent: #0c1a24;
+  --sunset: #ff9478;
+  --on-sunset: #0c1a24;
 
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --display: "Arial Narrow", "Roboto Condensed", "Segoe UI", system-ui, sans-serif;
@@ -29,26 +37,30 @@
 /* Light tokens: used when the device is light and no theme is chosen, or when "Light" is chosen. */
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) {
-    --bg: #f5f6f8;
+    --bg: #f2f7f9;
     --surface: #ffffff;
-    --surface-2: #eceef2;
-    --line: #c9ced6;
-    --text: #14161b;
-    --muted: #525966;
-    --accent: #b23a0c;
+    --surface-2: #e4eef2;
+    --line: #6f8a97;
+    --text: #102530;
+    --muted: #46606d;
+    --accent: #086a96;
     --on-accent: #ffffff;
+    --sunset: #b0410f;
+    --on-sunset: #ffffff;
     color-scheme: light;
   }
 }
 :root[data-theme="light"] {
-  --bg: #f5f6f8;
+  --bg: #f2f7f9;
   --surface: #ffffff;
-  --surface-2: #eceef2;
-  --line: #c9ced6;
-  --text: #14161b;
-  --muted: #525966;
-  --accent: #b23a0c;
+  --surface-2: #e4eef2;
+  --line: #6f8a97;
+  --text: #102530;
+  --muted: #46606d;
+  --accent: #086a96;
   --on-accent: #ffffff;
+  --sunset: #b0410f;
+  --on-sunset: #ffffff;
   color-scheme: light;
 }
 
@@ -63,6 +75,8 @@
     --muted: #e6e6e6;
     --accent: #ffd23f;
     --on-accent: #000000;
+    --sunset: #ffd23f;
+    --on-sunset: #000000;
     color-scheme: dark;
   }
 }
@@ -75,6 +89,8 @@
   --muted: #e6e6e6;
   --accent: #ffd23f;
   --on-accent: #000000;
+  --sunset: #ffd23f;
+  --on-sunset: #000000;
   color-scheme: dark;
 }
 
@@ -203,7 +219,7 @@ svg {
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: var(--heading-case);
-  color: var(--accent);
+  color: var(--sunset);
 }
 
 .app-header h1 {
@@ -261,8 +277,8 @@ svg {
   margin-left: 0.5rem;
   padding: 0.05rem 0.6rem;
   border-radius: 999px;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--sunset);
+  color: var(--on-sunset);
   font-size: 0.75rem;
   font-weight: 700;
   vertical-align: middle;
@@ -346,7 +362,7 @@ svg {
 /* Today: dashed outline (shape, not only color). Selected: solid fill. */
 .day[aria-current="date"] {
   border-style: dashed;
-  border-color: var(--accent);
+  border-color: var(--sunset);
 }
 .day[aria-pressed="true"] {
   border-style: solid;
@@ -562,7 +578,7 @@ legend {
   display: grid;
   gap: 1.25rem;
   padding: clamp(1.25rem, 4vw, 2rem);
-  border-top: 4px solid var(--accent);
+  border-top: 4px solid var(--sunset);
 }
 
 .workout-card.empty {
@@ -628,7 +644,7 @@ legend {
   align-items: center;
   gap: 0.4rem 0.75rem;
   padding: 0.85rem 1rem;
-  border: 2px dashed var(--accent);
+  border: 2px dashed var(--sunset);
   border-radius: 12px;
 }
 .coming-soon {

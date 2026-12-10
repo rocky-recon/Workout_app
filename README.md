@@ -18,13 +18,28 @@ blends historic CrossFit Football and Horseman programming.
 - [ ] Map runs (MapLibre + OpenFreeMap, free and keyless)
 - [ ] Automated unit tests in the repo and GitHub Pages deployment
 
+## Colors
+
+The "Pismo" palette takes its colors from Pismo Beach, California: a deep Pacific navy
+at dusk for the dark theme and a misty morning sky for the light theme. It uses two
+accents with fixed jobs:
+
+- **Pacific blue:** anything you can press or have selected.
+- **Sunset coral:** today and brand moments only (the Today badge, the workout card's
+  top stripe, the run callout).
+
+Mostly calm blue with a little warm sunset keeps the screen relaxing. Blue and coral
+also stay easy to tell apart with color blindness, unlike red and green.
+
 ## Accessibility
 
-- Every text color pair meets WCAG AA contrast (4.5:1 or better) in all three themes.
+- Every text color pair meets WCAG AA contrast (4.5:1 or better), and control borders
+  and focus outlines meet 3:1, in all three themes.
 - Color is never the only signal: today has a dashed outline and a "Today" label, the
   selected day is filled, and each day's focus has both an icon and a text label.
 - Keyboard: skip link, visible focus rings, real radio groups (arrow keys), Escape closes
-  the display panel. Touch targets are at least 44px.
+  the display panel. Touch targets are at least 44px. On phones, the panel also has a
+  Done button and closes on a tap outside.
 - Respects the device's dark/light, high-contrast and reduced-motion settings.
 
 ## Security and privacy
