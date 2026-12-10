@@ -1,5 +1,6 @@
 import { Icon } from "./Icons.jsx";
 import { SOURCES } from "../data/workouts.js";
+import { workoutTypes } from "../lib/tags.js";
 import { LABELS } from "../lib/settings.js";
 import { SCALE } from "../lib/scale.js";
 import { blockLines, isScaled } from "../lib/wod.js";
@@ -21,7 +22,7 @@ export default function WorkoutCard({ workout, level }) {
     );
   }
 
-  const source = SOURCES[workout.source]?.label ?? "Unknown source";
+  const types = workoutTypes(workout);
   const autoScale = Boolean(SOURCES[workout.source]?.autoScale);
   const scaled = isScaled(workout, autoScale);
 
@@ -29,11 +30,12 @@ export default function WorkoutCard({ workout, level }) {
     <article className="workout-card" aria-labelledby="wod-title">
       <header className="workout-head">
         <div className="tags">
-          <span className="tag tag-focus">
-            <Icon name={workout.focus} />
-            {workout.focus}
-          </span>
-          <span className="tag">{source}</span>
+          {types.map((type, i) => (
+            <span key={type} className={i === 0 ? "tag tag-focus" : "tag"}>
+              <Icon name={type} />
+              {type}
+            </span>
+          ))}
           <span className="tag">{scaled ? `Scaled: ${LABELS.level[level]}` : "All levels"}</span>
         </div>
         <h2 id="wod-title">{workout.title}</h2>

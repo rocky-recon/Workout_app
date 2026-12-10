@@ -15,6 +15,7 @@ blends historic CrossFit Football and Horseman programming.
 - [x] Display settings: device / dark / light / high-contrast colors, text size,
       easier-to-read text, reduce motion
 - [x] Workout library: 263 CrossFit Football days (scaled by level) and 130 Horseman sessions
+- [x] Workout-type tags on each card (e.g. Conditioning · Strength), main focus first
 - [x] Level scaling for Horseman: Amateur does about 60% of the reps and rounds, Bro about 80%,
       Athlete as written. Time, distance, weight and percentage work never change
       (rules and examples in `src/lib/scale.js`)
