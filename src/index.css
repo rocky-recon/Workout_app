@@ -652,6 +652,12 @@ legend {
   color: var(--muted);
 }
 
+.scale-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
 .workout-notes {
   margin: 0;
   font-size: 0.9rem;

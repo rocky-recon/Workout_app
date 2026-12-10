@@ -1,6 +1,8 @@
 // Picks the workout of the day. Pure functions, with no React and no current-time lookups,
 // so every result depends only on the arguments and is easy to unit test.
 
+import { canAutoScale, scaleLines } from "./scale.js";
+
 const MS_PER_DAY = 86_400_000;
 
 // Whole days since 1970-01-01 for the *calendar date* the user sees.
@@ -52,9 +54,19 @@ export function linesForLevel(block, level) {
   return Array.isArray(chosen) ? chosen : [];
 }
 
-/** True when the workout has at least one block that changes with the level. */
-export function isScaled(workout) {
-  return Boolean(workout?.blocks?.some((block) => !Array.isArray(block.lines)));
+/**
+ * The lines to show for a block at a level. Programs written once for everyone
+ * (autoScale) have their rep and round counts scaled; see scale.js for the rule.
+ */
+export function blockLines(block, level, autoScale = false) {
+  const lines = linesForLevel(block, level);
+  return autoScale && Array.isArray(block?.lines) ? scaleLines(lines, level) : lines;
+}
+
+/** True when the workout changes with the level, either written per level or auto-scaled. */
+export function isScaled(workout, autoScale = false) {
+  const writtenPerLevel = Boolean(workout?.blocks?.some((block) => !Array.isArray(block.lines)));
+  return writtenPerLevel || (autoScale && canAutoScale(workout));
 }
 
 // Safe modulo: works for negative day numbers too (dates before 1970).

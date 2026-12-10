@@ -1,7 +1,15 @@
 import { Icon } from "./Icons.jsx";
 import { SOURCES } from "../data/workouts.js";
 import { LABELS } from "../lib/settings.js";
-import { isScaled, linesForLevel } from "../lib/wod.js";
+import { SCALE } from "../lib/scale.js";
+import { blockLines, isScaled } from "../lib/wod.js";
+
+// Says exactly what changed, so nobody wonders why the numbers differ from a friend's.
+function scaleNote(level) {
+  if (level === "athlete") return "Athlete: done as written.";
+  const percent = Math.round((SCALE[level] ?? SCALE.amateur) * 100);
+  return `${LABELS.level[level]}: about ${percent}% of the reps and rounds. Times, distances and weights stay as written.`;
+}
 
 export default function WorkoutCard({ workout, level }) {
   if (!workout) {
@@ -14,7 +22,8 @@ export default function WorkoutCard({ workout, level }) {
   }
 
   const source = SOURCES[workout.source]?.label ?? "Unknown source";
-  const scaled = isScaled(workout);
+  const autoScale = Boolean(SOURCES[workout.source]?.autoScale);
+  const scaled = isScaled(workout, autoScale);
 
   return (
     <article className="workout-card" aria-labelledby="wod-title">
@@ -28,13 +37,14 @@ export default function WorkoutCard({ workout, level }) {
           <span className="tag">{scaled ? `Scaled: ${LABELS.level[level]}` : "All levels"}</span>
         </div>
         <h2 id="wod-title">{workout.title}</h2>
+        {autoScale && scaled && <p className="scale-note">{scaleNote(level)}</p>}
       </header>
 
       {workout.blocks.map((block) => (
         <section className="workout-block" key={block.heading}>
           <h3>{block.heading}</h3>
           <ul>
-            {linesForLevel(block, level).map((line, i) => (
+            {blockLines(block, level, autoScale).map((line, i) => (
               <li key={i}>{line}</li>
             ))}
           </ul>
