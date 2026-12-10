@@ -28,6 +28,35 @@ export function isSameDay(a, b) {
   return dayNumber(a) === dayNumber(b);
 }
 
+// The Monday that starts the week containing `date` (training weeks run Mon–Sun).
+export function startOfWeek(date) {
+  const daysSinceMonday = (date.getDay() + 6) % 7;
+  return addDays(date, -daysSinceMonday);
+}
+
+// The 7 dates (Mon–Sun) of the week containing `date`.
+export function weekDates(date) {
+  const monday = startOfWeek(date);
+  return Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+}
+
+/**
+ * A block's lines for the chosen level. `lines` is either one list for everyone,
+ * or { amateur: [...], bro: [...], athlete: [...] }. Missing levels fall back to amateur.
+ */
+export function linesForLevel(block, level) {
+  const { lines } = block;
+  if (Array.isArray(lines)) return lines;
+  if (!lines || typeof lines !== "object") return [];
+  const chosen = Object.hasOwn(lines, level) ? lines[level] : lines.amateur;
+  return Array.isArray(chosen) ? chosen : [];
+}
+
+/** True when the workout has at least one block that changes with the level. */
+export function isScaled(workout) {
+  return Boolean(workout?.blocks?.some((block) => !Array.isArray(block.lines)));
+}
+
 // Safe modulo: works for negative day numbers too (dates before 1970).
 const mod = (n, m) => ((n % m) + m) % m;
 

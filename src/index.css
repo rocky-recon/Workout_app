@@ -1,37 +1,121 @@
-/* Design tokens. Dark by default (gym-friendly); light mode for bright screens. */
+/* ==========================================================================
+   Design tokens
+   Every text/background pair below was checked for WCAG AA contrast (4.5:1+).
+   Themes: dark (default), light, high contrast. "Match device" follows the OS.
+   ========================================================================== */
 :root {
   --bg: #0f1115;
   --surface: #181b22;
   --surface-2: #20242d;
-  --line: #2b303b;
+  --line: #3a404c;
   --text: #e9ebf0;
-  --muted: #9aa1ae;
-  --accent: #ff5a1f;
-  --accent-soft: rgb(255 90 31 / 0.14);
+  --muted: #a3aab6;
+  --accent: #ff6a33;
+  --on-accent: #0f1115;
 
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --display: "Arial Narrow", "Roboto Condensed", "Segoe UI", system-ui, sans-serif;
   --radius: 16px;
+  --heading-case: uppercase;
 
-  color-scheme: dark light;
-  font: 17px/1.55 var(--sans);
+  color-scheme: dark;
+  font-size: 106.25%; /* 17px when the browser default is 16px; scales with user settings */
+  line-height: 1.55;
+  font-family: var(--sans);
   color: var(--text);
   background: var(--bg);
 }
 
+/* Light tokens: used when the device is light and no theme is chosen, or when "Light" is chosen. */
 @media (prefers-color-scheme: light) {
-  :root {
+  :root:not([data-theme]) {
     --bg: #f5f6f8;
     --surface: #ffffff;
-    --surface-2: #eef0f3;
-    --line: #dde1e7;
+    --surface-2: #eceef2;
+    --line: #c9ced6;
     --text: #14161b;
-    --muted: #5b6270;
-    --accent: #d9430b;
-    --accent-soft: rgb(217 67 11 / 0.1);
+    --muted: #525966;
+    --accent: #b23a0c;
+    --on-accent: #ffffff;
+    color-scheme: light;
   }
 }
+:root[data-theme="light"] {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-2: #eceef2;
+  --line: #c9ced6;
+  --text: #14161b;
+  --muted: #525966;
+  --accent: #b23a0c;
+  --on-accent: #ffffff;
+  color-scheme: light;
+}
 
+/* High contrast: used when the device asks for more contrast, or when chosen. */
+@media (prefers-contrast: more) {
+  :root:not([data-theme]) {
+    --bg: #000000;
+    --surface: #000000;
+    --surface-2: #1a1a1a;
+    --line: #ffffff;
+    --text: #ffffff;
+    --muted: #e6e6e6;
+    --accent: #ffd23f;
+    --on-accent: #000000;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="contrast"] {
+  --bg: #000000;
+  --surface: #000000;
+  --surface-2: #1a1a1a;
+  --line: #ffffff;
+  --text: #ffffff;
+  --muted: #e6e6e6;
+  --accent: #ffd23f;
+  --on-accent: #000000;
+  color-scheme: dark;
+}
+
+/* Text size */
+:root[data-text="large"] {
+  font-size: 125%;
+}
+:root[data-text="xlarge"] {
+  font-size: 143.75%;
+}
+
+/* Easier-to-read text: wider spacing, no all-caps headings. Atkinson Hyperlegible is used
+   only if it is already installed on the device; it is not downloaded (no third-party requests). */
+:root[data-readable="true"] {
+  --sans: "Atkinson Hyperlegible", Verdana, Tahoma, sans-serif;
+  --display: var(--sans);
+  --heading-case: none;
+  line-height: 1.75;
+  letter-spacing: 0.02em;
+  word-spacing: 0.08em;
+}
+
+/* Motion: off when the device asks, or when the user turns it off here. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+:root[data-motion="reduce"] *,
+:root[data-motion="reduce"] *::before,
+:root[data-motion="reduce"] *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
 *,
 *::before,
 *::after {
@@ -51,10 +135,18 @@ h3 {
   margin: 0;
 }
 
-button {
+button,
+input {
   font: inherit;
   color: inherit;
+}
+button {
   cursor: pointer;
+}
+
+svg {
+  flex: none;
+  vertical-align: middle;
 }
 
 :focus-visible {
@@ -62,19 +154,47 @@ button {
   outline-offset: 3px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-  }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-/* ---------- Layout ---------- */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  z-index: 10;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* ==========================================================================
+   Layout
+   ========================================================================== */
 .app {
-  width: min(680px, 100% - 2rem);
+  width: min(42rem, 100% - 2rem);
   margin-inline: auto;
   padding: 2.5rem 0 3rem;
   display: grid;
-  gap: 1.75rem;
+  gap: 1.5rem;
+}
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
 }
 
 .eyebrow {
@@ -82,13 +202,13 @@ button {
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.14em;
-  text-transform: uppercase;
+  text-transform: var(--heading-case);
   color: var(--accent);
 }
 
 .app-header h1 {
-  font-size: clamp(2.2rem, 7vw, 3.25rem);
-  text-transform: uppercase;
+  font-size: clamp(2.1rem, 7vw, 3.1rem);
+  text-transform: var(--heading-case);
   letter-spacing: 0.01em;
 }
 
@@ -97,72 +217,319 @@ button {
   gap: 1rem;
 }
 
+#wod:focus {
+  outline: none;
+}
+
 .app-footer {
   font-size: 0.85rem;
   color: var(--muted);
 }
 
-/* ---------- Day picker ---------- */
-.day-picker {
+/* Shared controls */
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  transition: border-color 0.15s;
+}
+.icon-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.text-btn {
+  min-height: 2.75rem;
+  padding: 0.3rem 1rem;
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.pill {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.05rem 0.6rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.panel,
+.week,
+.levels,
+.workout-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+/* ==========================================================================
+   Week strip
+   ========================================================================== */
+.week {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+
+.week-head {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.6rem;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+}
+.week-range {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
 }
 
-.day-label {
+.week-days {
   display: grid;
-  text-align: center;
+  grid-template-columns: repeat(7, minmax(2.75rem, 1fr));
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto; /* very large text on a narrow phone scrolls instead of overlapping */
 }
-.day-label time {
+
+.day {
+  width: 100%;
+  min-height: 5.25rem;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.15rem;
+  padding: 0.45rem 0.2rem;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: var(--surface-2);
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+.day:hover {
+  border-color: var(--line);
+}
+.day-name {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.day-num {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.day-today {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+/* Today: dashed outline (shape, not only color). Selected: solid fill. */
+.day[aria-current="date"] {
+  border-style: dashed;
+  border-color: var(--accent);
+}
+.day[aria-pressed="true"] {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.day[aria-pressed="true"] .day-name {
+  color: inherit;
+}
+
+.week-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.selected-day {
+  margin: 0;
   font-weight: 600;
 }
-.day-eyebrow {
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
+
+/* ==========================================================================
+   Level toggle
+   ========================================================================== */
+fieldset {
+  margin: 0;
+  min-width: 0;
+}
+legend {
+  padding: 0 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
-.icon-btn {
-  width: 44px;
-  height: 44px;
-  border: 0;
+.levels {
+  padding: 0.5rem 0.75rem 0.75rem;
+}
+.levels-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 0.4rem;
+}
+.level {
+  position: relative;
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.6rem 0.75rem 0.6rem 2.4rem;
+  border: 2px solid var(--line);
   border-radius: 12px;
   background: var(--surface-2);
-  font-size: 1.5rem;
-  line-height: 1;
+  cursor: pointer;
 }
-.icon-btn:hover {
-  background: var(--accent-soft);
-  color: var(--accent);
+.level input {
+  position: absolute;
+  left: 0.8rem;
+  top: 0.85rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.level-name {
+  font-weight: 700;
+}
+.level-hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.level:has(input:checked) {
+  border-color: var(--accent);
+}
+.level:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 
-.today-btn {
-  grid-column: 1 / -1;
-  justify-self: center;
-  padding: 0.3rem 0.9rem;
-  border: 1px solid var(--accent);
+/* ==========================================================================
+   Display settings
+   ========================================================================== */
+.settings {
+  position: relative;
+}
+.settings-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--line);
   border-radius: 999px;
-  background: transparent;
-  color: var(--accent);
-  font-size: 0.85rem;
+  background: var(--surface);
+  font-weight: 700;
+}
+.settings-btn[aria-expanded="true"] {
+  border-color: var(--accent);
+}
+
+.settings-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  z-index: 5;
+  width: min(22rem, calc(100vw - 2rem));
+  display: grid;
+  gap: 0.9rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
+}
+.settings-panel[hidden] {
+  display: none;
+}
+
+.choice {
+  border: 0;
+  padding: 0;
+}
+.choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+}
+.choice-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.75rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.choice-row label:has(input:checked) {
+  border-color: var(--accent);
+  font-weight: 700;
+}
+.choice-row input,
+.switch input {
+  accent-color: var(--accent);
+}
+
+.switch {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  cursor: pointer;
+}
+.switch input {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0.2rem 0 0;
+}
+.switch span {
+  display: grid;
   font-weight: 600;
 }
+.switch small {
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
 
-/* ---------- Workout card ---------- */
+.settings-note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   Workout card
+   ========================================================================== */
 .workout-card {
   display: grid;
   gap: 1.25rem;
   padding: clamp(1.25rem, 4vw, 2rem);
-  background: var(--surface);
-  border: 1px solid var(--line);
   border-top: 4px solid var(--accent);
-  border-radius: var(--radius);
 }
 
 .workout-card.empty {
@@ -172,6 +539,7 @@ button {
 
 .workout-head h2 {
   font-size: clamp(1.6rem, 5vw, 2.1rem);
+  text-transform: var(--heading-case);
 }
 
 .tags {
@@ -181,7 +549,11 @@ button {
   margin-bottom: 0.6rem;
 }
 .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   padding: 0.15rem 0.65rem;
+  border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--surface-2);
   font-size: 0.75rem;
@@ -190,15 +562,24 @@ button {
   text-transform: uppercase;
   color: var(--muted);
 }
-.tag-source {
-  background: var(--accent-soft);
+.tag-focus {
+  border-color: var(--accent);
   color: var(--accent);
+}
+
+.sample-note {
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-size: 0.9rem;
 }
 
 .workout-block h3 {
   margin-bottom: 0.4rem;
   font-size: 1.05rem;
-  text-transform: uppercase;
+  text-transform: var(--heading-case);
   letter-spacing: 0.06em;
   color: var(--muted);
 }
@@ -223,7 +604,7 @@ button {
   align-items: center;
   gap: 0.4rem 0.75rem;
   padding: 0.85rem 1rem;
-  border: 1px dashed var(--accent);
+  border: 2px dashed var(--accent);
   border-radius: 12px;
 }
 .coming-soon {
