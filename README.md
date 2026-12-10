@@ -40,8 +40,9 @@ also stay easy to tell apart with color blindness, unlike red and green.
 
 - Every text color pair meets WCAG AA contrast (4.5:1 or better), and control borders
   and focus outlines meet 3:1, in all three themes.
-- Color is never the only signal: today has a dashed outline and a "Today" label, the
-  selected day is filled, and each day's focus has both an icon and a text label.
+- Color is never the only signal: today has an underline and a "Today" badge, the
+  selected day is filled, and each day's focus has an icon (with the full date and focus
+  read out to screen readers).
 - Keyboard: skip link, visible focus rings, real radio groups (arrow keys), Escape closes
   the display panel. Touch targets are at least 44px. On phones, the panel also has a
   Done button and closes on a tap outside.
