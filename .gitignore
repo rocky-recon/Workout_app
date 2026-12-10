@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Raw workout sources, converter and provenance (where each workout came from). Never commit.
+data-src/
+*.xlsx
+*.pdf

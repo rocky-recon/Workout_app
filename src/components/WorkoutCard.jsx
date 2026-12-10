@@ -14,7 +14,6 @@ export default function WorkoutCard({ workout, level }) {
   }
 
   const source = SOURCES[workout.source]?.label ?? "Unknown source";
-  const isSample = workout.source === "sample";
   const scaled = isScaled(workout);
 
   return (
@@ -30,13 +29,6 @@ export default function WorkoutCard({ workout, level }) {
         </div>
         <h2 id="wod-title">{workout.title}</h2>
       </header>
-
-      {isSample && (
-        <p className="sample-note" role="note">
-          <strong>Preview data.</strong> This is a sample workout. The full program is added in a
-          later update.
-        </p>
-      )}
 
       {workout.blocks.map((block) => (
         <section className="workout-block" key={block.heading}>

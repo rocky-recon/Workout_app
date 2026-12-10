@@ -3,8 +3,9 @@
 A workout-of-the-day app built with React and Vite. The goal is a daily workout that
 blends historic CrossFit Football and Horseman programming.
 
-> **Preview build:** the app currently shows two sample workouts. The real program data is
-> added in a separate, reviewed change (titles cleaned up, sources credited).
+> Workouts are adapted from historic CrossFit Football programming and the Horseman military
+> fitness program (which itself draws on Gym Jones, Mountain Athlete, CrossFit and Dan John).
+> This is a portfolio project, not affiliated with or endorsed by any of them.
 
 ## Status
 
@@ -13,7 +14,7 @@ blends historic CrossFit Football and Horseman programming.
 - [x] Training level toggle: Amateur, Bro, Athlete (saved on this device)
 - [x] Display settings: device / dark / light / high-contrast colors, text size,
       easier-to-read text, reduce motion
-- [ ] Load the real CrossFit Football and Horseman workouts
+- [x] Workout library: 263 CrossFit Football days (scaled by level) and 130 Horseman sessions
 - [ ] Map runs (MapLibre + OpenFreeMap, free and keyless)
 - [ ] Automated unit tests in the repo and GitHub Pages deployment
 
@@ -67,5 +68,22 @@ src/
   hooks/useSettings.js         settings state, saved and applied
   lib/settings.js              settings allow-list, load/save, validation
   lib/wod.js                   workout-of-the-day and week logic
-  data/workouts.js             workout library (sample data for now)
+  data/workouts.js             workout library and credit line
+  data/workouts.generated.json  converted workouts (see "Workout data" below)
 ```
+
+## Workout data
+
+`src/data/workouts.generated.json` is produced by a private converter that is not part of this
+repo (it lives in the gitignored `data-src/` folder with the raw source files). The converter:
+
+- reads each CrossFit Football day and maps its levels: Amateur → Amateur, Collegiate → Bro,
+  Professional → Athlete;
+- reads the Horseman workout library and gives every session a neutral `<Category> <n>` title,
+  because many original titles are offensive;
+- validates every workout (unique ids, no empty blocks, length limits) and **refuses to write**
+  output that contains blocked words;
+- records where each workout came from in a private provenance file.
+
+The daily rotation alternates between the two programs. It is not yet the full phased weekly
+schedule; that is the next planned change.

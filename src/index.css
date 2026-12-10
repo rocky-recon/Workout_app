@@ -225,6 +225,9 @@ svg {
   font-size: 0.85rem;
   color: var(--muted);
 }
+.app-footer p {
+  margin: 0 0 0.5rem;
+}
 
 /* Shared controls */
 .icon-btn {
@@ -565,15 +568,6 @@ legend {
 .tag-focus {
   border-color: var(--accent);
   color: var(--accent);
-}
-
-.sample-note {
-  margin: 0;
-  padding: 0.7rem 0.9rem;
-  border-left: 4px solid var(--accent);
-  border-radius: 8px;
-  background: var(--surface-2);
-  font-size: 0.9rem;
 }
 
 .workout-block h3 {

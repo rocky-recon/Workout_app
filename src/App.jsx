@@ -4,7 +4,7 @@ import SettingsPanel from "./components/SettingsPanel.jsx";
 import WeekStrip from "./components/WeekStrip.jsx";
 import WorkoutCard from "./components/WorkoutCard.jsx";
 import { useSettings } from "./hooks/useSettings.js";
-import { WORKOUTS } from "./data/workouts.js";
+import { CREDIT, WORKOUTS } from "./data/workouts.js";
 import { workoutForDate } from "./lib/wod.js";
 
 export default function App() {
@@ -13,7 +13,6 @@ export default function App() {
   const [settings, updateSetting] = useSettings();
 
   const workout = useMemo(() => workoutForDate(WORKOUTS, date), [date]);
-  const allSamples = WORKOUTS.every((w) => w.source === "sample");
 
   return (
     <div className="app">
@@ -38,9 +37,8 @@ export default function App() {
       </main>
 
       <footer className="app-footer">
-        {allSamples
-          ? "Preview build: showing sample workouts. Programming will blend historic CrossFit Football and Horseman workouts."
-          : "Programming drawn from historic CrossFit Football and Horseman workouts."}
+        <p>{CREDIT}</p>
+        <p>Scale every workout to your own ability and stop if something hurts. This is not medical advice.</p>
       </footer>
     </div>
   );
