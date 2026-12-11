@@ -27,7 +27,12 @@ export default function App() {
   const onPointerUp = (e) => {
     const direction = swipeDirection(swipeStart.current, { x: e.clientX, y: e.clientY, t: e.timeStamp }, window.innerWidth);
     swipeStart.current = null;
-    if (direction) setDate(addDays(date, direction === "next" ? 1 : -1));
+    if (!direction) return;
+    setDate(addDays(date, direction === "next" ? 1 : -1));
+    // Swiped while scrolled down the card: start the new day's workout at its top
+    // (instant, no animation).
+    const card = e.currentTarget;
+    if (card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: "start" });
   };
   const onPointerCancel = () => {
     swipeStart.current = null;
