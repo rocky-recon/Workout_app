@@ -454,6 +454,11 @@ legend {
   outline: 3px solid var(--text);
   outline-offset: -5px;
 }
+/* Focus usually lands on the chosen level (accent background): draw the ring in the
+   on-accent color there so it keeps at least 3:1 contrast in every theme. */
+.level:has(input:checked:focus-visible) {
+  outline-color: var(--on-accent);
+}
 .level-current {
   margin: 0.4rem 0 0;
   font-size: 0.85rem;
