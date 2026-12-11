@@ -487,6 +487,36 @@ legend {
   display: none;
 }
 
+/* Phones: a compact one-row header ("SLO Drip" + Display) so the workout shows on the
+   first screen. The big heading stays in the page for screen readers and search, and
+   shows in full on wider screens. */
+@media (max-width: 40em) {
+  .app {
+    padding-top: 1rem;
+    gap: 1rem;
+  }
+  .app-header {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  .app-header .eyebrow {
+    margin: 0;
+    font-size: 1.1rem;
+    letter-spacing: 0.08em;
+  }
+  .eyebrow-rest {
+    display: none;
+  }
+  .app-header h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 /* Phones: the panel spans the header's full width instead of hanging off the
    button, so it always fits between the screen edges at any text size. */
 @media (max-width: 40em) {
