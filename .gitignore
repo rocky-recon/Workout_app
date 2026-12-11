@@ -27,3 +27,7 @@ dist-ssr
 data-src/
 *.xlsx
 *.pdf
+
+# Cloudflare Worker local files. .dev.vars holds the ORS key for local testing. Never commit.
+.dev.vars*
+.wrangler/

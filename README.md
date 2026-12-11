@@ -67,6 +67,39 @@ are pure (they take the date as an argument), so they're straightforward to unit
 A workout block's `lines` can be one list for every level, or scaled per level:
 `{ amateur: [...], bro: [...], athlete: [...] }`.
 
+## Route proxy (Cloudflare Worker)
+
+Running loops come from [OpenRouteService](https://openrouteservice.org) (ORS). The ORS key
+must never be in the site, because anything shipped to the browser is public. So a small
+Cloudflare Worker in [`worker/`](worker/) sits between them. The site asks the Worker, the
+Worker adds the key, calls ORS, and returns only the route line, its distance and its time.
+
+- `POST /route` with `{ "lat", "lon", "km", "seed" }` returns a loop that starts and ends at
+  that point (0.4 to 42.2 km).
+- `GET /places?q=…` returns up to 5 address matches, biased toward San Luis Obispo County.
+
+Security and privacy:
+
+- The key is a Cloudflare **secret** named `ORS_KEY`. It is never in this repo.
+- Only origins in `ALLOWED_ORIGINS` ([`worker/wrangler.jsonc`](worker/wrangler.jsonc)) get
+  CORS access. Each visitor is rate limited to 10 requests a minute.
+- Inputs are checked and bounded. The start point is rounded to about 11 m. ORS error
+  text is never passed through.
+- Nothing is logged or cached: no locations, no searches, no IP addresses.
+- Worst case on the free plans is that routes stop working for the day. Neither plan bills.
+
+One-time setup (by the repo owner):
+
+```bash
+cd worker
+npx wrangler@4 login            # opens Cloudflare in the browser
+npx wrangler@4 deploy           # publishes slo-drip-routes
+npx wrangler@4 secret put ORS_KEY   # paste the key when asked; it is not shown
+```
+
+For local testing with `npx wrangler@4 dev`, put `ORS_KEY=...` in `worker/.dev.vars`
+(gitignored). The Worker's tests use a fake ORS and need no key: `npm test`.
+
 ## Run locally
 
 Requires Node 20 or newer.
@@ -91,6 +124,10 @@ src/
   lib/wod.js                   workout-of-the-day and week logic
   data/workouts.js             workout library and credit line
   data/workouts.generated.json  converted workouts (see "Workout data" below)
+worker/
+  src/index.js                 route proxy (Cloudflare Worker), holds no secrets
+  wrangler.jsonc               Worker settings: allowed sites, rate limit
+tests/                         unit tests (node --test), run before every deploy
 ```
 
 ## Workout data
