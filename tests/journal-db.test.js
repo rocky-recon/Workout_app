@@ -82,6 +82,18 @@ const insert = (tx, fields = {}) =>
 
 const rejects = (promise, pattern) => assert.rejects(promise, pattern);
 
+test("journal: stores only the approved fields (data minimization)", async () => {
+  const { rows } = await db.query(
+    `select column_name from information_schema.columns
+     where table_schema = 'public' and table_name = 'journal_entries' order by column_name`
+  );
+  // Adding a column (location, body measurements, ...) must be a deliberate, reviewed change.
+  assert.deepEqual(
+    rows.map((r) => r.column_name),
+    ["completed", "created_at", "effort", "entry_date", "id", "level", "notes", "updated_at", "user_id", "workout_id"]
+  );
+});
+
 test("journal: a person with MFA can add and read their own entry", async () => {
   await as("authenticated", mfa(ALICE), async (tx) => {
     const { rows } = await insert(tx);

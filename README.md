@@ -152,6 +152,11 @@ One-time setup (by the repo owner, when ready):
 4. SQL Editor: run the migration file above.
 5. Put the project URL and the public anon key in `.env.local` (gitignored). Never put
    the service-role key in this repo or the app.
+6. Before inviting anyone, check deletion with a throwaway account: sign in, finish MFA,
+   call `delete_my_account()`, and confirm the user and their entries are gone. If Supabase
+   ever blocks deletes from `auth.users` inside a database function, switch to its supported
+   admin API (`auth.admin.deleteUser`) in a server-side function that holds the service-role
+   key, keeping the same MFA check.
 
 
 Requires Node 20 or newer.
