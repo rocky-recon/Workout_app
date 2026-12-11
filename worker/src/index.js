@@ -13,7 +13,9 @@
 // - ORS error text is never passed through; callers get short, fixed messages.
 // - Responses are never cached (a start point can be someone's home).
 
-const ORS = "https://api.openrouteservice.org";
+// HeiGIT retired api.openrouteservice.org on 2026-11-24; the same key works on api.heigit.org.
+const ORS = "https://api.heigit.org/openrouteservice";
+const GEOCODE = "https://api.heigit.org/pelias/v1";
 const MAX_BODY_BYTES = 1024;
 const TIMEOUT_MS = 10_000;
 const KM_MIN = 0.4;
@@ -193,7 +195,7 @@ export async function handle(request, env, fetchImpl = fetch) {
     "focus.point.lat": String(FOCUS.lat),
     "focus.point.lon": String(FOCUS.lon),
   });
-  const r = await callOrs(fetchImpl, `${ORS}/geocode/search?${params}`, { method: "GET" }, env.ORS_KEY);
+  const r = await callOrs(fetchImpl, `${GEOCODE}/search?${params}`, { method: "GET" }, env.ORS_KEY);
   if (r.error) return json(r.error, { error: r.message }, allowed);
   return json(200, { places: trimPlaces(r.data) }, allowed);
 }

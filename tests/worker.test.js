@@ -95,7 +95,7 @@ test("a good route request adds the key server side and returns a trimmed route"
 
   assert.equal(ors.calls.length, 1);
   const { url, init } = ors.calls[0];
-  assert.equal(url, "https://api.openrouteservice.org/v2/directions/foot-walking/geojson");
+  assert.equal(url, "https://api.heigit.org/openrouteservice/v2/directions/foot-walking/geojson");
   assert.equal(init.headers.Authorization, KEY);
   const sent = JSON.parse(init.body);
   assert.deepEqual(sent.coordinates, [[-120.66, 35.28]]);
@@ -174,7 +174,7 @@ test("place search sends a bounded query near SLO and returns trimmed places", a
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), { places: [{ label: "Pismo Beach, CA, USA", lat: 35.1428, lon: -120.6413 }] });
   const sent = new URL(ors.calls[0].url);
-  assert.equal(sent.pathname, "/geocode/search");
+  assert.equal(sent.origin + sent.pathname, "https://api.heigit.org/pelias/v1/search");
   assert.equal(sent.searchParams.get("text"), "Pismo Beach");
   assert.equal(sent.searchParams.get("api_key"), null);
   assert.equal(ors.calls[0].init.headers.Authorization, KEY);
