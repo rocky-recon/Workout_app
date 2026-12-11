@@ -16,6 +16,8 @@ blends historic CrossFit Football and Horseman programming.
       easier-to-read text, reduce motion
 - [x] Workout library: 263 CrossFit Football days (scaled by level) and 130 Horseman sessions
 - [x] Workout-type tags on each card (e.g. Conditioning · Strength), main focus first
+- [x] Weekly plan: 3 lifting days, 2 conditioning days, a rest day and a recovery day,
+      with workouts drawn in a seeded random order
 - [x] Level scaling for both programs: sections written once for everyone are scaled
       (Amateur about 60% of the reps and rounds, Bro about 80%, Athlete as written).
       CrossFit Football's per-level strength work is shown as written. Time, distance,
@@ -61,10 +63,23 @@ also stay easy to tell apart with color blindness, unlike red and green.
 
 ## How the workout of the day is chosen
 
-[`src/lib/wod.js`](src/lib/wod.js) alternates between programs day by day, then rotates
-through each program's own list. Every program gets equal days even if one has more
-workouts, and the same date always shows the same workout for everyone. The functions
-are pure (they take the date as an argument), so they're straightforward to unit test.
+[`src/lib/wod.js`](src/lib/wod.js) follows a weekly plan:
+
+| Day | Kind | Drawn from |
+|---|---|---|
+| Mon | Lift | CrossFit Football strength days (a lift, then short conditioning) |
+| Tue | Cardio | Conditioning from both programs |
+| Wed | Rest | A rest-day card |
+| Thu | Lift | CrossFit Football strength days |
+| Fri | Cardio | Horseman job-specific and endurance work |
+| Sat | Lift | Horseman strength and power |
+| Sun | Recovery | Easy, low-heart-rate movement |
+
+No two lifting days fall back to back. Each group is drawn in a shuffled order seeded
+from the group name and cycle number, so days feel random, yet the same date always
+shows the same workout for everyone, and nothing in a group repeats until all of it has
+been used. The functions are pure (they take the date as an argument, with no clock and
+no `Math.random`), so they're straightforward to unit test.
 
 A workout block's `lines` can be one list for every level, or scaled per level:
 `{ amateur: [...], bro: [...], athlete: [...] }`.
@@ -145,5 +160,5 @@ repo (it lives in the gitignored `data-src/` folder with the raw source files). 
   output that contains blocked words;
 - records where each workout came from in a private provenance file.
 
-The daily rotation alternates between the two programs. It is not yet the full phased weekly
-schedule; that is the next planned change.
+The weekly plan is in place. Horseman's monthly phases (shifting the week's focus each
+month) are a possible next step.

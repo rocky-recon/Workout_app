@@ -39,13 +39,69 @@ test("linesForLevel: per level, fallback and junk", () => {
   assert.deepEqual(wod.linesForLevel({ lines: { amateur: "x" } }, "amateur"), []);
 });
 
-test("rotation alternates programs day to day", () => {
-  let previous = null;
-  for (let i = 0; i < 60; i++) {
-    const w = wod.workoutForDate(WORKOUTS, new Date(2026, 11, 1 + i));
-    assert.notEqual(w.source, previous);
-    previous = w.source;
+test("plan: 3 lifting days, 2 cardio days, a rest day and a recovery day, no lifts back to back", () => {
+  const kinds = wod.WEEK_PLAN.map((p) => p.kind);
+  assert.equal(kinds.filter((k) => k === "Lift").length, 3);
+  assert.equal(kinds.filter((k) => k === "Cardio").length, 2);
+  assert.deepEqual(kinds.filter((k) => k === "Rest" || k === "Recovery"), ["Rest", "Recovery"]);
+  for (let i = 0; i < 7; i++) {
+    assert.ok(!(kinds[i] === "Lift" && kinds[(i + 1) % 7] === "Lift"), `lifts back to back on day ${i}`);
   }
+});
+
+test("plan: every workout belongs to exactly one group, and no group is empty", () => {
+  for (const w of WORKOUTS) {
+    const groups = Object.entries(wod.POOLS).filter(([, inGroup]) => inGroup(w));
+    assert.equal(groups.length, 1, `${w.id}: ${groups.map(([name]) => name)}`);
+  }
+  for (const [name, inGroup] of Object.entries(wod.POOLS)) assert.ok(WORKOUTS.some(inGroup), name);
+});
+
+test("plan: each day draws from its group; Wednesday is rest", () => {
+  const monday = new Date(2026, 11, 7);
+  for (let week = 0; week < 20; week++) {
+    for (let i = 0; i < 7; i++) {
+      const date = wod.addDays(monday, week * 7 + i);
+      const plan = wod.planForDate(date);
+      const w = wod.workoutForDate(WORKOUTS, date);
+      if (plan.pool === null) assert.equal(w, wod.REST_DAY);
+      else assert.ok(wod.POOLS[plan.pool](w), `${wod.toDateKey(date)} ${plan.kind}: ${w.id}`);
+    }
+  }
+  assert.equal(wod.planForDate(new Date(2026, 11, 9)).kind, "Rest");
+  assert.equal(wod.planForDate(new Date(2026, 11, 13)).day, "Sun");
+});
+
+test("plan: same date, same workout; a group never repeats until it is used up", () => {
+  const a = wod.workoutForDate(WORKOUTS, new Date(2026, 11, 10, 6));
+  const b = wod.workoutForDate(WORKOUTS, new Date(2026, 11, 10, 23));
+  assert.equal(a, b);
+
+  // Lifting Mondays and Thursdays share one group of 208, used twice a week, so a full
+  // cycle is 104 weeks with no repeats. Cycles start every 104 weeks from Monday 1969-12-29.
+  const seen = new Set();
+  const groupSize = WORKOUTS.filter(wod.POOLS["cfb-lift"]).length;
+  assert.equal(groupSize, 208);
+  let date = wod.addDays(new Date(1969, 11, 29), 7 * 104 * 29);
+  assert.equal(date.getDay(), 1);
+  while (seen.size < groupSize) {
+    for (const offset of [0, 3]) {
+      const w = wod.workoutForDate(WORKOUTS, wod.addDays(date, offset));
+      if (seen.size < groupSize) {
+        assert.ok(!seen.has(w.id), `repeat ${w.id} after ${seen.size}`);
+        seen.add(w.id);
+      }
+    }
+    date = wod.addDays(date, 7);
+  }
+});
+
+test("plan: the order is shuffled, not the file order", () => {
+  const order = wod.shuffledOrder(50, "conditioning:0");
+  assert.deepEqual([...order].sort((x, y) => x - y), Array.from({ length: 50 }, (_, i) => i));
+  assert.notDeepEqual(order, Array.from({ length: 50 }, (_, i) => i));
+  assert.deepEqual(order, wod.shuffledOrder(50, "conditioning:0"));
+  assert.notDeepEqual(order, wod.shuffledOrder(50, "conditioning:1"));
 });
 
 test("data: 393 workouts, unique ids, valid source and focus", () => {

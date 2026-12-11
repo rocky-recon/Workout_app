@@ -72,26 +72,135 @@ export function isScaled(workout, autoScale = false) {
 // Safe modulo: works for negative day numbers too (dates before 1970).
 const mod = (n, m) => ((n % m) + m) % m;
 
+// ---------------------------------------------------------------- Weekly plan
+//
+// Every week has 3 lifting days, 2 conditioning ("cardio-ish") days, a rest day and an
+// easy recovery day. No two lifting days fall back to back.
+//
+// Each group of workouts is drawn in a shuffled order, so days feel random, but:
+//   - the same date always shows the same workout, for every user (no clock, no
+//     Math.random: the order is seeded from the group name and the cycle number);
+//   - nothing in a group repeats until every workout in it has been used once.
+
+const hmCategory = (w) => /^hm-([a-z-]+?)-\d+$/.exec(w.id)?.[1] ?? null;
+const isCfb = (w) => w.source === "crossfit-football";
+
+/** Which workouts each kind of day draws from. */
+export const POOLS = Object.freeze({
+  // CrossFit Football strength days: a barbell lift, then short conditioning.
+  "cfb-lift": (w) => isCfb(w) && w.focus === "Strength",
+  // Horseman strength and power: heavy lifts and lift complexes.
+  "hm-lift": (w) => ["strength", "power"].includes(hmCategory(w)),
+  // Conditioning from both programs.
+  conditioning: (w) =>
+    (isCfb(w) && w.focus === "Conditioning") ||
+    ["circuit", "power-endurance", "density", "accumulation", "progression", "volume-challenge", "breathing-ladder"].includes(hmCategory(w)) ||
+    w.id === "hm-recovery-1",
+  // Horseman job-specific work and long endurance sessions.
+  "job-specific": (w) => ["job-specific", "endurance"].includes(hmCategory(w)),
+  // Easy, low-heart-rate movement.
+  recovery: (w) => w.id === "hm-recovery-2",
+});
+
+/** Monday first. `pool: null` is a rest day. */
+export const WEEK_PLAN = Object.freeze([
+  { day: "Mon", kind: "Lift", pool: "cfb-lift" },
+  { day: "Tue", kind: "Cardio", pool: "conditioning" },
+  { day: "Wed", kind: "Rest", pool: null },
+  { day: "Thu", kind: "Lift", pool: "cfb-lift" },
+  { day: "Fri", kind: "Cardio", pool: "job-specific" },
+  { day: "Sat", kind: "Lift", pool: "hm-lift" },
+  { day: "Sun", kind: "Recovery", pool: "recovery" },
+]);
+
+/** Shown on rest days. */
+export const REST_DAY = Object.freeze({
+  id: "rest",
+  source: "slo-drip",
+  title: "Rest Day",
+  focus: "Recovery",
+  blocks: [
+    {
+      heading: "Recover",
+      lines: [
+        "No training today. Rest is when the work turns into strength.",
+        "If you want to move: an easy 20–30 minute walk, light mobility or stretching.",
+        "Eat well, drink water and get a full night's sleep.",
+      ],
+    },
+  ],
+});
+
+// FNV-1a: a small, stable string hash for seeding.
+function hash(text) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+
+// mulberry32: a small seeded random number generator (same seed, same numbers).
+function seeded(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Indexes 0..n-1 in a shuffled order that depends only on the seed text. */
+export function shuffledOrder(n, seedText) {
+  const order = Array.from({ length: n }, (_, i) => i);
+  const random = seeded(hash(seedText));
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
+// Weeks since Monday 1969-12-29 (day -3), so week numbers change on Mondays.
+const weekNumber = (date) => Math.floor((dayNumber(startOfWeek(date)) + 3) / 7);
+
+// Pools are built once per workout list.
+const poolCache = new WeakMap();
+function poolsFor(workouts) {
+  if (!poolCache.has(workouts)) {
+    const pools = {};
+    for (const [name, test] of Object.entries(POOLS)) pools[name] = workouts.filter(test);
+    poolCache.set(workouts, pools);
+  }
+  return poolCache.get(workouts);
+}
+
+/** The plan entry (Mon–Sun) for a date. */
+export function planForDate(date) {
+  return WEEK_PLAN[mod(date.getDay() - 1, 7)];
+}
+
 /**
- * Combines several workout programs by alternating between them day by day,
- * then rotating through each program's own list. Every program gets equal
- * days even if one has far more workouts than another.
- *
- * Example with sources [A, B]: day 0 -> A[0], day 1 -> B[0], day 2 -> A[1], ...
- *
+ * The workout of the day, from the weekly plan.
  * The same date always returns the same workout, for every user.
  */
 export function workoutForDate(workouts, date) {
   if (!workouts.length) return null;
+  const plan = planForDate(date);
+  if (!plan.pool) return REST_DAY;
 
-  const bySource = new Map();
-  for (const workout of workouts) {
-    if (!bySource.has(workout.source)) bySource.set(workout.source, []);
-    bySource.get(workout.source).push(workout);
-  }
+  const pool = poolsFor(workouts)[plan.pool];
+  if (!pool?.length) return REST_DAY;
 
-  const sources = [...bySource.keys()];
-  const day = dayNumber(date);
-  const list = bySource.get(sources[mod(day, sources.length)]);
-  return list[mod(Math.floor(day / sources.length), list.length)];
+  // This is the k-th time this pool is used, counting from week 0.
+  const usesPerWeek = WEEK_PLAN.filter((p) => p.pool === plan.pool).length;
+  const usesBefore = WEEK_PLAN.slice(0, WEEK_PLAN.indexOf(plan)).filter((p) => p.pool === plan.pool).length;
+  const k = weekNumber(date) * usesPerWeek + usesBefore;
+
+  const cycle = Math.floor(k / pool.length);
+  const order = shuffledOrder(pool.length, `${plan.pool}:${cycle}`);
+  return pool[order[mod(k, pool.length)]];
 }

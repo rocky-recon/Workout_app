@@ -29,7 +29,7 @@ export default function App() {
       </header>
 
       <main className="app-main">
-        <WeekStrip date={date} today={today} workouts={WORKOUTS} onChange={setDate} />
+        <WeekStrip date={date} today={today} onChange={setDate} />
         <LevelToggle level={settings.level} onChange={(v) => updateSetting("level", v)} />
         <div id="wod" tabIndex={-1}>
           <WorkoutCard workout={workout} level={settings.level} />

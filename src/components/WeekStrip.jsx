@@ -1,5 +1,8 @@
 import { Icon } from "./Icons.jsx";
-import { addDays, isSameDay, toDateKey, weekDates, workoutForDate } from "../lib/wod.js";
+import { addDays, isSameDay, planForDate, toDateKey, weekDates } from "../lib/wod.js";
+
+// Each kind of day in the weekly plan and its icon.
+const KIND_ICON = { Lift: "Strength", Cardio: "Conditioning", Rest: "Recovery", Recovery: "Recovery" };
 
 // Slim week: one line for the chosen date, one short row for the 7 days.
 // Screen readers hear the full date on every day button, so the visible text can stay short.
@@ -7,7 +10,7 @@ const fullDay = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long
 const headDay = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric" });
 const letter = new Intl.DateTimeFormat("en-US", { weekday: "narrow" });
 
-export default function WeekStrip({ date, today, workouts, onChange }) {
+export default function WeekStrip({ date, today, onChange }) {
   const days = weekDates(date);
   const viewingToday = isSameDay(date, today);
 
@@ -43,8 +46,8 @@ export default function WeekStrip({ date, today, workouts, onChange }) {
 
       <ol className="week-days">
         {days.map((day) => {
-          const workout = workoutForDate(workouts, day);
-          const focus = workout?.focus ?? "Recovery";
+          const { kind } = planForDate(day);
+          const icon = KIND_ICON[kind] ?? "Recovery";
           const selected = isSameDay(day, date);
           const isToday = isSameDay(day, today);
           return (
@@ -54,7 +57,7 @@ export default function WeekStrip({ date, today, workouts, onChange }) {
                 className="day"
                 aria-pressed={selected}
                 aria-current={isToday ? "date" : undefined}
-                aria-label={`${fullDay.format(day)}${isToday ? ", today" : ""}: ${focus}`}
+                aria-label={`${fullDay.format(day)}${isToday ? ", today" : ""}: ${kind}`}
                 onClick={() => onChange(day)}
               >
                 <span className="day-name" aria-hidden="true">
@@ -63,7 +66,7 @@ export default function WeekStrip({ date, today, workouts, onChange }) {
                 <span className="day-num" aria-hidden="true">
                   {day.getDate()}
                 </span>
-                <Icon name={focus} />
+                <Icon name={icon} />
               </button>
             </li>
           );
