@@ -236,6 +236,11 @@ svg {
 #wod:focus {
   outline: none;
 }
+/* Vertical scrolling and pinch-zoom stay with the browser; sideways swipes reach the app
+   (to change day). */
+#wod {
+  touch-action: pan-y pinch-zoom;
+}
 
 .app-footer {
   font-size: 0.85rem;

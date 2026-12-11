@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import LevelToggle from "./components/LevelToggle.jsx";
 import SettingsPanel from "./components/SettingsPanel.jsx";
 import WeekStrip from "./components/WeekStrip.jsx";
@@ -7,7 +7,8 @@ import { DemosComingSoon, JournalComingSoon } from "./components/ComingSoon.jsx"
 import { useSettings } from "./hooks/useSettings.js";
 import { useToday } from "./hooks/useToday.js";
 import { CREDIT, WORKOUTS } from "./data/workouts.js";
-import { isSameDay, workoutForDate } from "./lib/wod.js";
+import { addDays, isSameDay, workoutForDate } from "./lib/wod.js";
+import { swipeDirection } from "./lib/swipe.js";
 
 export default function App() {
   const today = useToday();
@@ -16,6 +17,21 @@ export default function App() {
   const date = picked ?? today;
   const setDate = (day) => setPicked(isSameDay(day, today) ? null : day);
   const [settings, updateSetting] = useSettings();
+
+  // Swipe the workout card left/right to change day (touch and pen only; the ‹ › buttons
+  // do the same for everyone). Rules are in src/lib/swipe.js.
+  const swipeStart = useRef(null);
+  const onPointerDown = (e) => {
+    swipeStart.current = e.pointerType === "mouse" ? null : { x: e.clientX, y: e.clientY, t: e.timeStamp };
+  };
+  const onPointerUp = (e) => {
+    const direction = swipeDirection(swipeStart.current, { x: e.clientX, y: e.clientY, t: e.timeStamp }, window.innerWidth);
+    swipeStart.current = null;
+    if (direction) setDate(addDays(date, direction === "next" ? 1 : -1));
+  };
+  const onPointerCancel = () => {
+    swipeStart.current = null;
+  };
 
   const workout = useMemo(() => workoutForDate(WORKOUTS, date), [date]);
 
@@ -39,7 +55,13 @@ export default function App() {
       <main className="app-main">
         <WeekStrip date={date} today={today} onChange={setDate} />
         <LevelToggle level={settings.level} onChange={(v) => updateSetting("level", v)} />
-        <div id="wod" tabIndex={-1}>
+        <div
+          id="wod"
+          tabIndex={-1}
+          onPointerDown={onPointerDown}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerCancel}
+        >
           <WorkoutCard workout={workout} level={settings.level} />
         </div>
         <DemosComingSoon />
