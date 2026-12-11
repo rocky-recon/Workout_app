@@ -1,7 +1,7 @@
 // Cloudflare Worker settings for the SLO Drip route proxy.
 // The ORS key is NOT here: add it as a secret named ORS_KEY (dashboard or `npx wrangler secret put ORS_KEY`).
 {
-  "name": "slo-drip-routes",
+  "name": "workout-app",
   "main": "src/index.js",
   "compatibility_date": "2026-12-10",
   "workers_dev": true,

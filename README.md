@@ -93,7 +93,7 @@ One-time setup (by the repo owner):
 ```bash
 cd worker
 npx wrangler@4 login            # opens Cloudflare in the browser
-npx wrangler@4 deploy           # publishes slo-drip-routes
+npx wrangler@4 deploy           # publishes the workout-app Worker
 npx wrangler@4 secret put ORS_KEY   # paste the key when asked; it is not shown
 ```
 
