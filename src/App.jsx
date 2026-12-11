@@ -22,7 +22,7 @@ export default function App() {
 
       <header className="app-header">
         <div>
-          <p className="eyebrow">SLO Drip · Workout of the Day</p>
+          <p className="eyebrow">Sweat. Sweat. Sweat.</p>
           <h1>Show up. Do the work.</h1>
         </div>
         <SettingsPanel settings={settings} onChange={updateSetting} />
