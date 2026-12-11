@@ -4,12 +4,16 @@ import SettingsPanel from "./components/SettingsPanel.jsx";
 import WeekStrip from "./components/WeekStrip.jsx";
 import WorkoutCard from "./components/WorkoutCard.jsx";
 import { useSettings } from "./hooks/useSettings.js";
+import { useToday } from "./hooks/useToday.js";
 import { CREDIT, WORKOUTS } from "./data/workouts.js";
-import { workoutForDate } from "./lib/wod.js";
+import { isSameDay, workoutForDate } from "./lib/wod.js";
 
 export default function App() {
-  const [today] = useState(() => new Date());
-  const [date, setDate] = useState(today);
+  const today = useToday();
+  // null means "follow today", so the view moves to the new day at midnight.
+  const [picked, setPicked] = useState(null);
+  const date = picked ?? today;
+  const setDate = (day) => setPicked(isSameDay(day, today) ? null : day);
   const [settings, updateSetting] = useSettings();
 
   const workout = useMemo(() => workoutForDate(WORKOUTS, date), [date]);
@@ -17,7 +21,7 @@ export default function App() {
   return (
     <div className="app">
       <a className="skip-link" href="#wod">
-        Skip to today’s workout
+        Skip to the workout
       </a>
 
       <header className="app-header">
