@@ -11,6 +11,7 @@ import {
   NOTES_MAX,
   PASSWORD_MIN,
   passwordProblem,
+  SIGNUPS_OPEN,
 } from "../lib/journal.js";
 import { toDateKey } from "../lib/wod.js";
 
@@ -143,7 +144,7 @@ function SignIn({ headingRef, say, fail }) {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const hintId = useId();
-  const signUp = mode === "signup";
+  const signUp = SIGNUPS_OPEN && mode === "signup";
 
   const submit = async (event) => {
     event.preventDefault();
@@ -213,16 +214,18 @@ function SignIn({ headingRef, say, fail }) {
         <button type="submit" className="primary-btn" disabled={busy}>
           {busy ? "Please wait…" : signUp ? "Create account" : "Sign in"}
         </button>
-        <button
-          type="button"
-          className="link-btn"
-          onClick={() => {
-            say(null);
-            setMode(signUp ? "signin" : "signup");
-          }}
-        >
-          {signUp ? "I already have an account" : "New here? Create an account"}
-        </button>
+        {SIGNUPS_OPEN && (
+          <button
+            type="button"
+            className="link-btn"
+            onClick={() => {
+              say(null);
+              setMode(signUp ? "signin" : "signup");
+            }}
+          >
+            {signUp ? "I already have an account" : "New here? Create an account"}
+          </button>
+        )}
       </div>
     </form>
   );

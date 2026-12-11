@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, useState } from "react";
-import { hasStoredSession, isAuthRedirect } from "../lib/journal.js";
+import { framedByOtherSite, hasStoredSession, isAuthRedirect } from "../lib/journal.js";
 
 // The journal code (and the Supabase client) loads only when someone opens the journal, or
 // arrives already signed in or from a sign-in email link. Everyone else gets just the workout.
@@ -9,6 +9,15 @@ export default function Journal(props) {
   const [open, setOpen] = useState(
     () => hasStoredSession() || isAuthRedirect(window.location.href)
   );
+
+  if (framedByOtherSite()) {
+    return (
+      <section className="panel journal" aria-labelledby="journal-title">
+        <h2 id="journal-title">Training journal</h2>
+        <p>Open SLO Drip in its own tab to use the journal.</p>
+      </section>
+    );
+  }
 
   return (
     <section className="panel journal" aria-labelledby="journal-title">
@@ -26,7 +35,9 @@ export default function Journal(props) {
             <li>Private to you, protected by two-step verification.</li>
             <li>No location or body measurements are stored.</li>
             <li>Delete your account and every entry at any time.</li>
+            <li>Stored with our database provider, Supabase. Never sold or used for ads.</li>
           </ul>
+          <p>Invite-only while in testing.</p>
           <button type="button" className="text-btn" onClick={() => setOpen(true)}>
             Open the journal
           </button>

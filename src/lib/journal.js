@@ -12,6 +12,10 @@ export const SUPABASE = Object.freeze({
   publishableKey: "sb_publishable_MjlANDpN7Q3Ea6aYig3Y1Q_A2Xi6sAN",
 });
 
+// Invite-only while in testing: public sign-up is also turned off in Supabase (the real
+// control, since the sign-up API is public). This only hides the "Create an account" option.
+export const SIGNUPS_OPEN = false;
+
 // Where the sign-in session is kept in this browser (localStorage).
 export const AUTH_STORAGE_KEY = "slodrip.auth.v1";
 
@@ -23,11 +27,26 @@ export const LEVELS = Object.freeze(["amateur", "bro", "athlete"]);
 const WORKOUT_ID = /^[a-z0-9-]{1,64}$/;
 
 /** True when this browser already holds a journal sign-in. */
-export function hasStoredSession(storage = globalThis.localStorage) {
+export function hasStoredSession(storage) {
   try {
-    return Boolean(storage?.getItem(AUTH_STORAGE_KEY));
+    // Looked up inside the try: reading localStorage itself throws when storage is blocked.
+    return Boolean((storage ?? globalThis.localStorage)?.getItem(AUTH_STORAGE_KEY));
   } catch {
     return false;
+  }
+}
+
+/**
+ * True when another website has put this page in a frame. The journal won't open there,
+ * so a hidden frame can't trick someone into clicking journal buttons (clickjacking).
+ * GitHub Pages can't send the frame-ancestors header that would block this outright.
+ */
+export function framedByOtherSite(win = globalThis.window) {
+  try {
+    if (!win || win.top === win.self) return false;
+    return win.top.location.origin !== win.location.origin;
+  } catch {
+    return true; // reading the top page was blocked, so it's another site
   }
 }
 

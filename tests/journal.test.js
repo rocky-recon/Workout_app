@@ -8,11 +8,13 @@ import {
   cleanAuthUrl,
   cleanCode,
   friendlyError,
+  framedByOtherSite,
   hasStoredSession,
   isAuthRedirect,
   isSixDigitCode,
   NOTES_MAX,
   passwordProblem,
+  SIGNUPS_OPEN,
   SUPABASE,
 } from "../src/lib/journal.js";
 
@@ -41,6 +43,24 @@ test("the build's security policy allows the journal's project and nothing wider
   const config = readFileSync(new URL("../vite.config.js", import.meta.url), "utf8");
   assert.match(config, /connect-src 'self' \$\{SUPABASE\.url\}/);
   assert.doesNotMatch(config, /connect-src[^\n]*\*/);
+});
+
+test("sign-up stays hidden while the journal is invite-only", () => {
+  assert.equal(SIGNUPS_OPEN, false);
+});
+
+test("the journal refuses to open inside another site's frame", () => {
+  const self = { location: { origin: "https://rocky-recon.github.io" } };
+  self.self = self;
+  self.top = self;
+  assert.equal(framedByOtherSite(self), false); // not framed
+  const sameSite = { ...self, top: { location: { origin: "https://rocky-recon.github.io" } } };
+  sameSite.self = sameSite;
+  assert.equal(framedByOtherSite(sameSite), false);
+  const blocked = { ...self, top: { get location() { throw new Error("cross-origin"); } } };
+  blocked.self = blocked;
+  assert.equal(framedByOtherSite(blocked), true);
+  assert.equal(framedByOtherSite(undefined), false);
 });
 
 test("builds a clean row for the day the person sees", () => {
@@ -109,6 +129,14 @@ test("knows when this browser holds a session", () => {
   assert.ok(hasStoredSession(store("{}")));
   assert.ok(!hasStoredSession(store(null)));
   assert.ok(!hasStoredSession({ getItem: () => { throw new Error("blocked"); } }));
+  const before = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, get() { throw new Error("SecurityError"); } });
+  try {
+    assert.equal(hasStoredSession(), false); // blocked storage: no crash
+  } finally {
+    if (before) Object.defineProperty(globalThis, "localStorage", before);
+    else delete globalThis.localStorage;
+  }
 });
 
 test("errors become short, plain messages without internal details", () => {

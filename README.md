@@ -150,6 +150,10 @@ In the app ([`src/components/JournalPanel.jsx`](src/components/JournalPanel.jsx)
 - The security policy (CSP) allows network calls to this one Supabase project and nothing else.
 - Errors are shown as short fixed messages; nothing from the address bar or the server is
   echoed back.
+- Invite-only while in testing: public sign-up is off in Supabase (the real control) and the
+  app hides "Create an account" (`SIGNUPS_OPEN` in `src/lib/journal.js`).
+- The journal won't open inside another website's frame (clickjacking), since GitHub Pages
+  can't send the header that blocks framing.
 
 [`tests/journal-db.test.js`](tests/journal-db.test.js) runs the migration in a real Postgres
 (PGlite, in memory) with a stand-in for Supabase's auth, then tries to break each rule:
@@ -165,9 +169,10 @@ Supabase project settings (dashboard, one time):
 3. Authentication → Multi-Factor: **TOTP (authenticator app)** enabled.
 4. Authentication → Providers → Email: minimum password length **10**, so the server enforces
    what the app asks for.
-5. Before opening sign-up to the public: set up custom SMTP (Supabase's built-in email only
-   sends to the project's team), and add a CAPTCHA. Until then the journal is effectively
-   invite-only.
+5. Authentication → Sign In / Providers: turn **off** "Allow new users to sign up". Add each
+   tester in Authentication → Users → Add user (auto-confirm), so no sign-up email is needed.
+   Before opening sign-up to the public: custom SMTP (the built-in email only sends to the
+   project's team), a CAPTCHA, then set `SIGNUPS_OPEN` to true.
 6. Check deletion with a throwaway account: sign in, finish MFA, delete the account in the app,
    and confirm the user and their entries are gone (Authentication → Users, Table Editor).
 
