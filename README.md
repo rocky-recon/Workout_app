@@ -121,7 +121,38 @@ For local testing with `npx wrangler@4 dev`, create `worker/.dev.vars` (gitignor
 `ORS_KEY=...` and `ALLOWED_ORIGINS=http://localhost:5173`. Production allows only the live
 site. The Worker's tests use a fake ORS and need no key: `npm test`.
 
-## Run locally
+## Training journal (Supabase): database ready, app coming next
+
+The journal's database is designed and tested; the sign-in screens come in a later change.
+Until a Supabase project is connected, the app shows a "coming soon" panel instead.
+
+The rules live in the database itself
+([`supabase/migrations/`](supabase/migrations/)), so a bug in the app can't bypass them:
+
+- **Owner only.** Row Level Security lets a person see and change only their own entries.
+- **Two-step verification required.** Every journal read or write needs a session that
+  finished MFA (an authenticator-app code). A stolen password alone reaches nothing.
+- **Account deletion.** `delete_my_account()` removes the sign-in and every journal entry,
+  needs MFA, and can only ever delete the caller.
+- **Data minimization.** A date, workout id, level, done or not, effort (1–10) and notes
+  (up to 2,000 characters). No location or body measurements. Every field is bounded.
+- **No anonymous access.**
+
+[`tests/journal-db.test.js`](tests/journal-db.test.js) runs the migration in a real Postgres
+(PGlite, in memory) with a stand-in for Supabase's auth, then tries to break each rule:
+no MFA, someone else's entries, writing under another id, anonymous access, oversized or
+malformed fields, and deleting another account.
+
+One-time setup (by the repo owner, when ready):
+
+1. Create a Supabase project (free plan).
+2. Authentication → Sign In / Providers: turn **off** "Allow new users to sign up"; invite
+   testers by email instead.
+3. Authentication → Multi-Factor: make sure **TOTP (authenticator app)** is enabled.
+4. SQL Editor: run the migration file above.
+5. Put the project URL and the public anon key in `.env.local` (gitignored). Never put
+   the service-role key in this repo or the app.
+
 
 Requires Node 20 or newer.
 
@@ -166,3 +197,4 @@ repo (it lives in the gitignored `data-src/` folder with the raw source files). 
 
 The weekly plan is in place. Horseman's monthly phases (shifting the week's focus each
 month) are a possible next step.
+## Run locally

@@ -31,3 +31,11 @@ data-src/
 # Cloudflare Worker local files. .dev.vars holds the ORS key for local testing. Never commit.
 .dev.vars*
 .wrangler/
+
+# Environment files hold keys (Supabase and others). Never commit them.
+.env
+.env.*
+!.env.example
+# Supabase CLI local state.
+supabase/.temp/
+supabase/.branches/
