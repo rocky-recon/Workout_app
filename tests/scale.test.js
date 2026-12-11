@@ -74,9 +74,20 @@ test("bad input is safe", () => {
   assert.equal(factorFor("athlete"), 1);
 });
 
-test("Horseman auto-scales; CrossFit Football keeps its own levels", () => {
+test("both programs auto-scale shared sections; per-level sections stay as written", () => {
   assert.equal(SOURCES.horseman.autoScale, true);
-  assert.equal(SOURCES["crossfit-football"].autoScale, false);
+  assert.equal(SOURCES["crossfit-football"].autoScale, true);
+  const cfb = WORKOUTS.find((w) => w.id === "cfb-01-w1-d1");
+  const strength = cfb.blocks.find((b) => !Array.isArray(b.lines));
+  assert.deepEqual(blockLines(strength, "amateur", true), strength.lines.amateur);
+  const conditioningOnly = WORKOUTS.find((w) => w.id === "cfb-01-w1-d6");
+  assert.deepEqual(blockLines(conditioningOnly.blocks[0], "amateur", true), [
+    "For time:",
+    "Back Squats @ body weight – 18 reps",
+    "Sprint Full Gasser – 1 rep",
+    "Burpees – 18 reps",
+  ]);
+  assert.ok(isScaled(conditioningOnly, true));
   const jobSpecific = WORKOUTS.find((w) => w.id === "hm-job-specific-1");
   assert.ok(canAutoScale(jobSpecific));
   assert.ok(isScaled(jobSpecific, true));
@@ -88,9 +99,61 @@ test("Horseman auto-scales; CrossFit Football keeps its own levels", () => {
   assert.equal(blockLines(jobSpecific.blocks[0], "athlete", true)[0], "10 rounds");
 });
 
-test("every Horseman line scales without throwing and never gets longer by more than a digit", () => {
-  for (const w of WORKOUTS.filter((x) => x.source === "horseman")) {
-    for (const block of w.blocks) {
+test("rep lists written with commas scale every step", () => {
+  assert.equal(scaleLine("21, 15, 9 Reps of:", 0.6), "13, 9, 5 Reps of:");
+  assert.equal(scaleLine("Complete 15, 12, 9, 6 Reps of:", 0.6), "Complete 9, 7, 5, 4 Reps of:");
+  // Would make two steps equal: keep as written.
+  assert.equal(scaleLine("3, 2, 1 reps of:", 0.6), "3, 2, 1 reps of:");
+});
+
+test("drills named by distance are not rep schemes", () => {
+  assert.equal(scaleLine("5-10-5 yard shuttle left", 0.6), "5-10-5 yard shuttle left");
+  assert.equal(scaleLine("5-10-5 Yard Shuttle – Right", 0.6), "5-10-5 Yard Shuttle – Right");
+});
+
+test("left/right splits stay even and match the total", () => {
+  assert.equal(
+    scaleLine("Sledgehammer Strikes – 30 Reps (15 RT, 15 LT)", 0.6),
+    "Sledgehammer Strikes – 18 Reps (9 RT, 9 LT)"
+  );
+  assert.equal(
+    scaleLine("185 lbs Front Rack Walking Lunge – 6 reps (3 RT/ 3 LT)", 0.6),
+    "185 lbs Front Rack Walking Lunge – 4 reps (2 RT/ 2 LT)"
+  );
+  // Uneven split: left alone.
+  assert.equal(scaleLine("Lunge – 9 reps (5 RT, 4 LT)", 0.6), "Lunge – 9 reps (5 RT, 4 LT)");
+});
+
+test("a count of one reads as singular", () => {
+  assert.equal(scaleLine("Rope Climbs – 2 reps", 0.6), "Rope Climbs – 1 rep");
+  assert.equal(scaleLine("Complete 2 Rounds for time.", 0.6), "Complete 1 Round for time.");
+});
+
+test("rounds set by the clock keep their count; reps still scale", () => {
+  assert.deepEqual(scaleLines(["Every 50 seconds for 10 rounds", "15x Burpees"], "amateur"), [
+    "Every 50 seconds for 10 rounds",
+    "9x Burpees",
+  ]);
+  assert.deepEqual(
+    scaleLines(
+      ["Complete 4 Rounds on alternating minutes.", "Thrusters – 7 Reps", "*Repeat until 4 Rounds (8 minutes) have elapsed."],
+      "amateur"
+    ),
+    ["Complete 4 Rounds on alternating minutes.", "Thrusters – 4 Reps", "*Repeat until 4 Rounds (8 minutes) have elapsed."]
+  );
+  assert.deepEqual(scaleLines(["*Tabata consists of 8 rounds of 20 seconds of work."], "amateur"), [
+    "*Tabata consists of 8 rounds of 20 seconds of work.",
+  ]);
+  // Not on a timer: rounds scale.
+  assert.deepEqual(scaleLines(["Complete 5 rounds:", "Burpees – 10 reps"], "amateur"), [
+    "Complete 3 rounds:",
+    "Burpees – 6 reps",
+  ]);
+});
+
+test("every shared line in both programs scales without throwing and never gets longer by more than a digit", () => {
+  for (const w of WORKOUTS) {
+    for (const block of w.blocks.filter((b) => Array.isArray(b.lines))) {
       for (const level of ["amateur", "bro", "athlete"]) {
         const before = block.lines;
         const after = blockLines(block, level, true);

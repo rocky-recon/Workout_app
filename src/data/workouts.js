@@ -20,11 +20,11 @@
 
 import generated from "./workouts.generated.json" with { type: "json" };
 
-// autoScale: the program is written once for everyone, so rep and round counts are
-// scaled to the chosen level in code (src/lib/scale.js). CrossFit Football is already
-// written per level.
+// autoScale: sections written once for everyone get their rep and round counts scaled to
+// the chosen level in code (src/lib/scale.js). Sections a program writes per level (CrossFit
+// Football's strength work) are always shown as written.
 export const SOURCES = {
-  "crossfit-football": { label: "CrossFit Football", autoScale: false },
+  "crossfit-football": { label: "CrossFit Football", autoScale: true },
   horseman: { label: "Horseman", autoScale: true },
 };
 

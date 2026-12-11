@@ -2,14 +2,21 @@ import { Icon } from "./Icons.jsx";
 import { SOURCES } from "../data/workouts.js";
 import { workoutTypes } from "../lib/tags.js";
 import { LABELS } from "../lib/settings.js";
-import { SCALE } from "../lib/scale.js";
+import { SCALE, canAutoScale } from "../lib/scale.js";
 import { blockLines, isScaled } from "../lib/wod.js";
 
 // Says exactly what changed, so nobody wonders why the numbers differ from a friend's.
-function scaleNote(level) {
+// writtenPerLevel: the program wrote some sections for each level (CrossFit Football strength).
+// autoScaled: some sections are scaled in code (see src/lib/scale.js).
+function scaleNote(level, { writtenPerLevel = false, autoScaled = false } = {}) {
   if (level === "athlete") return "Athlete: done as written.";
+  const name = LABELS.level[level] ?? LABELS.level.amateur;
   const percent = Math.round((SCALE[level] ?? SCALE.amateur) * 100);
-  return `${LABELS.level[level]}: about ${percent}% of the reps and rounds. Times, distances and weights stay as written.`;
+  if (!autoScaled) return `${name}: written for this level by the program.`;
+  const what = writtenPerLevel
+    ? `strength is written for ${name}; the rest is about ${percent}% of the reps and rounds`
+    : `about ${percent}% of the reps and rounds`;
+  return `${name}: ${what}. Times and distances stay as written. Use a weight you can move with good form.`;
 }
 
 export default function WorkoutCard({ workout, level }) {
@@ -39,7 +46,14 @@ export default function WorkoutCard({ workout, level }) {
           <span className="tag">{scaled ? `Scaled: ${LABELS.level[level]}` : "All levels"}</span>
         </div>
         <h2 id="wod-title">{workout.title}</h2>
-        {autoScale && scaled && <p className="scale-note">{scaleNote(level)}</p>}
+        {scaled && (
+          <p className="scale-note">
+            {scaleNote(level, {
+              writtenPerLevel: workout.blocks.some((block) => !Array.isArray(block.lines)),
+              autoScaled: autoScale && canAutoScale(workout),
+            })}
+          </p>
+        )}
       </header>
 
       {workout.blocks.map((block) => (

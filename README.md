@@ -16,8 +16,10 @@ blends historic CrossFit Football and Horseman programming.
       easier-to-read text, reduce motion
 - [x] Workout library: 263 CrossFit Football days (scaled by level) and 130 Horseman sessions
 - [x] Workout-type tags on each card (e.g. Conditioning · Strength), main focus first
-- [x] Level scaling for Horseman: Amateur does about 60% of the reps and rounds, Bro about 80%,
-      Athlete as written. Time, distance, weight and percentage work never change
+- [x] Level scaling for both programs: sections written once for everyone are scaled
+      (Amateur about 60% of the reps and rounds, Bro about 80%, Athlete as written).
+      CrossFit Football's per-level strength work is shown as written. Time, distance,
+      weight, percentage work and rounds set by the clock never change
       (rules and examples in `src/lib/scale.js`)
 - [ ] Map runs (MapLibre + OpenFreeMap, free and keyless)
 - [x] Unit tests in the repo (`npm test`, Node's built-in runner); deploys only if they pass
