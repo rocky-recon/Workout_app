@@ -158,14 +158,6 @@ One-time setup (by the repo owner, when ready):
    admin API (`auth.admin.deleteUser`) in a server-side function that holds the service-role
    key, keeping the same MFA check.
 
-
-Requires Node 20 or newer.
-
-```bash
-npm install
-npm run dev
-```
-
 ## Project structure
 
 ```
@@ -202,4 +194,12 @@ repo (it lives in the gitignored `data-src/` folder with the raw source files). 
 
 The weekly plan is in place. Horseman's monthly phases (shifting the week's focus each
 month) are a possible next step.
+
 ## Run locally
+
+Requires Node 20 or newer.
+
+```bash
+npm install
+npm run dev
+```
