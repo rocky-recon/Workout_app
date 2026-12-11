@@ -3,7 +3,7 @@ import { SOURCES } from "../data/workouts.js";
 import { workoutTypes } from "../lib/tags.js";
 import { LABELS } from "../lib/settings.js";
 import { SCALE, canAutoScale } from "../lib/scale.js";
-import { blockLines, isMaxEffort, isScaled } from "../lib/wod.js";
+import { REST_DAY, blockLines, isMaxEffort, isScaled } from "../lib/wod.js";
 
 // Says exactly what changed, so nobody wonders why the numbers differ from a friend's.
 // writtenPerLevel: the program wrote some sections for each level (CrossFit Football strength).
@@ -43,7 +43,9 @@ export default function WorkoutCard({ workout, level }) {
               {type}
             </span>
           ))}
-          <span className="tag">{scaled ? `Scaled: ${LABELS.level[level]}` : "All levels"}</span>
+          {workout.id !== REST_DAY.id && (
+            <span className="tag">{scaled ? `Scaled: ${LABELS.level[level]}` : "All levels"}</span>
+          )}
         </div>
         <h2 id="wod-title">{workout.title}</h2>
         {scaled && (
