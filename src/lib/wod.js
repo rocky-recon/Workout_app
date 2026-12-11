@@ -80,7 +80,8 @@ const mod = (n, m) => ((n % m) + m) % m;
 // Each group of workouts is drawn in a shuffled order, so days feel random, but:
 //   - the same date always shows the same workout, for every user (no clock, no
 //     Math.random: the order is seeded from the group name and the cycle number);
-//   - nothing in a group repeats until every workout in it has been used once.
+//   - nothing in a group repeats until every workout in it has been used once, and a
+//     new cycle never starts with the workout the last cycle ended on.
 
 const hmCategory = (w) => /^hm-([a-z-]+?)-\d+$/.exec(w.id)?.[1] ?? null;
 const isCfb = (w) => w.source === "crossfit-football";
@@ -94,12 +95,12 @@ export const POOLS = Object.freeze({
   // Conditioning from both programs.
   conditioning: (w) =>
     (isCfb(w) && w.focus === "Conditioning") ||
-    ["circuit", "power-endurance", "density", "accumulation", "progression", "volume-challenge", "breathing-ladder"].includes(hmCategory(w)) ||
-    w.id === "hm-recovery-1",
+    ["circuit", "power-endurance", "density", "accumulation", "progression", "volume-challenge", "breathing-ladder"].includes(hmCategory(w)),
   // Horseman job-specific work and long endurance sessions.
   "job-specific": (w) => ["job-specific", "endurance"].includes(hmCategory(w)),
-  // Easy, low-heart-rate movement.
-  recovery: (w) => w.id === "hm-recovery-2",
+  // Horseman's recovery sessions: recovery-pace rowing with light volume, or easy
+  // low-heart-rate movement.
+  recovery: (w) => hmCategory(w) === "recovery",
 });
 
 /** Monday first. `pool: null` is a rest day. */
@@ -153,6 +154,20 @@ function seeded(seed) {
   };
 }
 
+/**
+ * The order a group is used in during one cycle. Groups of 3 or more are shuffled, and
+ * a cycle never starts with the workout the previous cycle ended on (swapping the first
+ * two never moves the last, so each cycle's last stays fixed for the next one to check).
+ * Groups of 1 or 2 simply alternate.
+ */
+export function cycleOrder(name, n, cycle) {
+  if (n <= 2) return Array.from({ length: n }, (_, i) => i);
+  const order = shuffledOrder(n, `${name}:${cycle}`);
+  const previousLast = shuffledOrder(n, `${name}:${cycle - 1}`)[n - 1];
+  if (order[0] === previousLast) [order[0], order[1]] = [order[1], order[0]];
+  return order;
+}
+
 /** Indexes 0..n-1 in a shuffled order that depends only on the seed text. */
 export function shuffledOrder(n, seedText) {
   const order = Array.from({ length: n }, (_, i) => i);
@@ -201,6 +216,6 @@ export function workoutForDate(workouts, date) {
   const k = weekNumber(date) * usesPerWeek + usesBefore;
 
   const cycle = Math.floor(k / pool.length);
-  const order = shuffledOrder(pool.length, `${plan.pool}:${cycle}`);
+  const order = cycleOrder(plan.pool, pool.length, cycle);
   return pool[order[mod(k, pool.length)]];
 }

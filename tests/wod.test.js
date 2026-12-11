@@ -96,6 +96,24 @@ test("plan: same date, same workout; a group never repeats until it is used up",
   }
 });
 
+test("plan: the same workout never comes up twice in a row for a kind of day (20 years)", () => {
+  const last = {};
+  let date = new Date(2026, 11, 7);
+  for (let i = 0; i < 7 * 52 * 20; i++, date = wod.addDays(date, 1)) {
+    const plan = wod.planForDate(date);
+    if (!plan.pool) continue;
+    const w = wod.workoutForDate(WORKOUTS, date);
+    assert.notEqual(w.id, last[plan.pool], `${plan.pool} ${wod.toDateKey(date)}`);
+    last[plan.pool] = w.id;
+  }
+});
+
+test("plan: Sunday recovery alternates Horseman's two recovery sessions", () => {
+  const sundays = [13, 20, 27].map((d) => wod.workoutForDate(WORKOUTS, new Date(2026, 11, d)).id);
+  assert.deepEqual(new Set(sundays), new Set(["hm-recovery-1", "hm-recovery-2"]));
+  assert.notEqual(sundays[0], sundays[1]);
+});
+
 test("plan: the order is shuffled, not the file order", () => {
   const order = wod.shuffledOrder(50, "conditioning:0");
   assert.deepEqual([...order].sort((x, y) => x - y), Array.from({ length: 50 }, (_, i) => i));

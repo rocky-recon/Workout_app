@@ -73,13 +73,14 @@ also stay easy to tell apart with color blindness, unlike red and green.
 | Thu | Lift | CrossFit Football strength days |
 | Fri | Cardio | Horseman job-specific and endurance work |
 | Sat | Lift | Horseman strength and power |
-| Sun | Recovery | Easy, low-heart-rate movement |
+| Sun | Recovery | Horseman recovery sessions (recovery-pace rowing, or easy movement) |
 
 No two lifting days fall back to back. Each group is drawn in a shuffled order seeded
 from the group name and cycle number, so days feel random, yet the same date always
-shows the same workout for everyone, and nothing in a group repeats until all of it has
-been used. The functions are pure (they take the date as an argument, with no clock and
-no `Math.random`), so they're straightforward to unit test.
+shows the same workout for everyone. Nothing in a group repeats until all of it has
+been used, and the same workout never comes up twice in a row. The functions are pure
+(they take the date as an argument, with no clock and no `Math.random`), so they're
+straightforward to unit test.
 
 A workout block's `lines` can be one list for every level, or scaled per level:
 `{ amateur: [...], bro: [...], athlete: [...] }`.
