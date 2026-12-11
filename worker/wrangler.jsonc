@@ -6,8 +6,9 @@
   "compatibility_date": "2026-12-10",
   "workers_dev": true,
   // Sites allowed to call this Worker from a browser (comma separated, exact origins).
+  // Production only. For local testing, worker/.dev.vars overrides this (see README).
   "vars": {
-    "ALLOWED_ORIGINS": "https://rocky-recon.github.io,http://localhost:5173"
+    "ALLOWED_ORIGINS": "https://rocky-recon.github.io"
   },
   // 10 requests a minute per visitor, per Cloudflare location. Keeps us far under the ORS free limits.
   "ratelimits": [

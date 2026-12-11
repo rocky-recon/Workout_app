@@ -117,8 +117,9 @@ npx wrangler@4 deploy           # publishes the workout-app Worker
 npx wrangler@4 secret put ORS_KEY   # paste the key when asked; it is not shown
 ```
 
-For local testing with `npx wrangler@4 dev`, put `ORS_KEY=...` in `worker/.dev.vars`
-(gitignored). The Worker's tests use a fake ORS and need no key: `npm test`.
+For local testing with `npx wrangler@4 dev`, create `worker/.dev.vars` (gitignored) with
+`ORS_KEY=...` and `ALLOWED_ORIGINS=http://localhost:5173`. Production allows only the live
+site. The Worker's tests use a fake ORS and need no key: `npm test`.
 
 ## Run locally
 
