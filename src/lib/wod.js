@@ -194,12 +194,14 @@ export function shuffledOrder(n, seedText) {
 // Weeks since Monday 1969-12-29 (day -3), so week numbers change on Mondays.
 const weekNumber = (date) => Math.floor((dayNumber(startOfWeek(date)) + 3) / 7);
 
-// Pools are built once per workout list.
+// Pools are built once per workout list. Each is sorted by id, so the schedule depends
+// only on which workouts exist, not on the order the data file lists them in.
+const byId = (x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0);
 const poolCache = new WeakMap();
 function poolsFor(workouts) {
   if (!poolCache.has(workouts)) {
     const pools = {};
-    for (const [name, test] of Object.entries(POOLS)) pools[name] = workouts.filter(test);
+    for (const [name, test] of Object.entries(POOLS)) pools[name] = workouts.filter(test).sort(byId);
     poolCache.set(workouts, pools);
   }
   return poolCache.get(workouts);

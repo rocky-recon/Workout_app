@@ -114,6 +114,14 @@ test("plan: Sunday recovery alternates Horseman's two recovery sessions", () => 
   assert.notEqual(sundays[0], sundays[1]);
 });
 
+test("plan: the schedule does not depend on the order of the data file", () => {
+  const reversed = [...WORKOUTS].reverse();
+  for (let i = 0; i < 60; i++) {
+    const date = new Date(2026, 11, 7 + i);
+    assert.equal(wod.workoutForDate(reversed, date).id, wod.workoutForDate(WORKOUTS, date).id);
+  }
+});
+
 test("plan: the order is shuffled, not the file order", () => {
   const order = wod.shuffledOrder(50, "conditioning:0");
   assert.deepEqual([...order].sort((x, y) => x - y), Array.from({ length: 50 }, (_, i) => i));
