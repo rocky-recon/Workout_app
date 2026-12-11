@@ -25,6 +25,8 @@ blends historic CrossFit Football and Horseman programming.
       (rules and examples in `src/lib/scale.js`)
 - [x] Max-effort days: when the Amateur version asks for a one-rep max, the card suggests a
       heavy single with clean form instead of an all-time max
+- [x] Training journal: sign-in with two-step verification, one entry per day, delete
+      your account and every entry from the app (invite-only while in testing)
 - [ ] Map runs (MapLibre + OpenFreeMap, free and keyless)
 - [x] Unit tests in the repo (`npm test`, Node's built-in runner); deploys only if they pass
 - [x] GitHub Pages deployment
@@ -121,10 +123,11 @@ For local testing with `npx wrangler@4 dev`, create `worker/.dev.vars` (gitignor
 `ORS_KEY=...` and `ALLOWED_ORIGINS=http://localhost:5173`. Production allows only the live
 site. The Worker's tests use a fake ORS and need no key: `npm test`.
 
-## Training journal (Supabase): database ready, app coming next
+## Training journal (Supabase)
 
-The journal's database is designed and tested; the sign-in screens come in a later change.
-Until a Supabase project is connected, the app shows a "coming soon" panel instead.
+Sign in with email and password, then two-step verification with an authenticator app, then
+log each day: done or not, effort (1–10) and short notes. The journal code and the Supabase
+client load only when someone opens the journal, so the workout page stays light.
 
 The rules live in the database itself
 ([`supabase/migrations/`](supabase/migrations/)), so a bug in the app can't bypass them:
@@ -133,30 +136,44 @@ The rules live in the database itself
 - **Two-step verification required.** Every journal read or write needs a session that
   finished MFA (an authenticator-app code). A stolen password alone reaches nothing.
 - **Account deletion.** `delete_my_account()` removes the sign-in and every journal entry,
-  needs MFA, and can only ever delete the caller.
+  needs MFA, and can only ever delete the caller. The app asks you to type DELETE first.
 - **Data minimization.** A date, workout id, level, done or not, effort (1–10) and notes
   (up to 2,000 characters). No location or body measurements. Every field is bounded.
 - **No anonymous access.**
+
+In the app ([`src/components/JournalPanel.jsx`](src/components/JournalPanel.jsx),
+[`src/lib/journal.js`](src/lib/journal.js)):
+
+- Only the project URL and the **publishable** key ship in the browser. Both are public by
+  design; the secret key is never in this repo or the app (a test checks this).
+- PKCE sign-in: an email link only works in the browser that asked for it.
+- The security policy (CSP) allows network calls to this one Supabase project and nothing else.
+- Errors are shown as short fixed messages; nothing from the address bar or the server is
+  echoed back.
 
 [`tests/journal-db.test.js`](tests/journal-db.test.js) runs the migration in a real Postgres
 (PGlite, in memory) with a stand-in for Supabase's auth, then tries to break each rule:
 no MFA, someone else's entries, writing under another id, anonymous access, oversized or
 malformed fields, and deleting another account.
+[`tests/journal.test.js`](tests/journal.test.js) covers the app-side checks.
 
-One-time setup (by the repo owner, when ready):
+Supabase project settings (dashboard, one time):
 
-1. Create a Supabase project (free plan).
-2. Authentication → Sign In / Providers: turn **off** "Allow new users to sign up"; invite
-   testers by email instead.
-3. Authentication → Multi-Factor: make sure **TOTP (authenticator app)** is enabled.
-4. SQL Editor: run the migration file above.
-5. Put the project URL and the public anon key in `.env.local` (gitignored). Never put
-   the service-role key in this repo or the app.
-6. Before inviting anyone, check deletion with a throwaway account: sign in, finish MFA,
-   call `delete_my_account()`, and confirm the user and their entries are gone. If Supabase
-   ever blocks deletes from `auth.users` inside a database function, switch to its supported
-   admin API (`auth.admin.deleteUser`) in a server-side function that holds the service-role
-   key, keeping the same MFA check.
+1. SQL Editor: run the migration file above. (Done.)
+2. Authentication → URL Configuration: **Site URL** `https://rocky-recon.github.io/Workout_app/`,
+   and add the same address (plus `http://localhost:5173/` for local work) to **Redirect URLs**.
+3. Authentication → Multi-Factor: **TOTP (authenticator app)** enabled.
+4. Authentication → Providers → Email: minimum password length **10**, so the server enforces
+   what the app asks for.
+5. Before opening sign-up to the public: set up custom SMTP (Supabase's built-in email only
+   sends to the project's team), and add a CAPTCHA. Until then the journal is effectively
+   invite-only.
+6. Check deletion with a throwaway account: sign in, finish MFA, delete the account in the app,
+   and confirm the user and their entries are gone (Authentication → Users, Table Editor).
+
+Known gaps, planned next: password reset, and recovery codes for a lost authenticator (until
+then, the owner can remove a person's factor in Authentication → Users after checking who
+they are).
 
 ## Project structure
 
@@ -167,10 +184,14 @@ src/
   components/LevelToggle.jsx   Amateur / Bro / Athlete
   components/SettingsPanel.jsx display settings
   components/WorkoutCard.jsx   renders one workout at the chosen level
+  components/Journal.jsx       journal card; loads the journal only when opened
+  components/JournalPanel.jsx  sign-in, two-step verification, daily entry, account
   components/Icons.jsx         small inline SVG icons
   hooks/useSettings.js         settings state, saved and applied
   lib/settings.js              settings allow-list, load/save, validation
   lib/wod.js                   workout-of-the-day and week logic
+  lib/journal.js               journal settings and checks (public Supabase values)
+  lib/supabaseClient.js        the one Supabase client
   data/workouts.js             workout library and credit line
   data/workouts.generated.json  converted workouts (see "Workout data" below)
 worker/

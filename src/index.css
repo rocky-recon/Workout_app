@@ -152,7 +152,9 @@ h3 {
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
   color: inherit;
 }
@@ -745,4 +747,172 @@ legend {
   margin: 0;
   font-size: 0.9rem;
   color: var(--muted);
+}
+
+/* ==========================================================================
+   Training journal
+   ========================================================================== */
+.journal {
+  padding: 1rem 1.1rem;
+}
+.journal h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+}
+.journal > p,
+.journal-promises {
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.journal-promises {
+  padding-left: 1.2rem;
+}
+.journal-body,
+.journal-form {
+  display: grid;
+  gap: 0.75rem;
+}
+.journal-form h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.journal-form h3:focus {
+  outline: none;
+}
+.journal-form p {
+  margin: 0;
+}
+.journal-form fieldset {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.journal-form label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+.journal-form input:not([type="checkbox"]),
+.journal-form select,
+.journal-form textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 400;
+}
+.journal-form textarea {
+  resize: vertical;
+}
+.journal-form input:focus-visible,
+.journal-form select:focus-visible,
+.journal-form textarea:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+.journal-check {
+  display: flex !important;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+}
+.journal-check input {
+  width: 1.4rem;
+  height: 1.4rem;
+  accent-color: var(--accent);
+}
+.code-input {
+  max-width: 9rem;
+  font-size: 1.3rem !important;
+  letter-spacing: 0.3em;
+  font-variant-numeric: tabular-nums;
+}
+.journal-hint {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.journal-steps {
+  margin: 0;
+  padding-left: 1.3rem;
+}
+.journal-qr {
+  width: 12rem;
+  max-width: 100%;
+  height: auto;
+  padding: 0.6rem;
+  border-radius: 10px;
+  background: #ffffff; /* QR codes need a light background to scan, in every theme */
+}
+.journal-secret {
+  overflow-wrap: anywhere;
+  font-size: 0.95rem;
+  color: var(--text);
+}
+.journal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.primary-btn,
+.danger-btn {
+  min-height: 2.75rem;
+  padding: 0.4rem 1.2rem;
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+.danger-btn {
+  border-color: var(--sunset);
+  background: var(--sunset);
+  color: var(--on-sunset);
+}
+.primary-btn:disabled,
+.danger-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.link-btn {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.journal-msg {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-left: 4px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+.journal-msg.error {
+  border-left-color: var(--sunset);
+}
+.journal-account {
+  border-top: 1px solid var(--line);
+  padding-top: 0.75rem;
+}
+.journal-account summary {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+.journal-account[open] > * + * {
+  margin-top: 0.75rem;
 }

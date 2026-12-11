@@ -3,7 +3,8 @@ import LevelToggle from "./components/LevelToggle.jsx";
 import SettingsPanel from "./components/SettingsPanel.jsx";
 import WeekStrip from "./components/WeekStrip.jsx";
 import WorkoutCard from "./components/WorkoutCard.jsx";
-import { DemosComingSoon, JournalComingSoon } from "./components/ComingSoon.jsx";
+import { DemosComingSoon } from "./components/ComingSoon.jsx";
+import Journal from "./components/Journal.jsx";
 import { useSettings } from "./hooks/useSettings.js";
 import { useToday } from "./hooks/useToday.js";
 import { CREDIT, WORKOUTS } from "./data/workouts.js";
@@ -70,7 +71,7 @@ export default function App() {
           <WorkoutCard workout={workout} level={settings.level} />
         </div>
         <DemosComingSoon />
-        <JournalComingSoon />
+        <Journal date={date} workout={workout} level={settings.level} />
       </main>
 
       <footer className="app-footer">

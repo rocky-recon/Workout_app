@@ -1,8 +1,10 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { SUPABASE } from './src/lib/journal.js'
 
 // Content-Security-Policy for the production build. The app loads only its own files:
-// no inline scripts, no third-party scripts, fonts or trackers, and no network calls.
+// no inline scripts, no third-party scripts, fonts or trackers. The only network calls go to
+// the journal's Supabase project.
 // Added to the built HTML only, because the dev server needs inline scripts for hot reload.
 // When the map is added later, its tile/routing hosts get listed here explicitly.
 const CSP = [
@@ -11,7 +13,7 @@ const CSP = [
   "style-src 'self'",
   "img-src 'self' data:",
   "font-src 'self'",
-  "connect-src 'self'",
+  `connect-src 'self' ${SUPABASE.url}`,
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",
