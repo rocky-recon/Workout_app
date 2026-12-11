@@ -423,7 +423,7 @@ legend {
   min-height: 2.75rem;
   padding: 0.3rem 0.4rem;
   text-align: center;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   cursor: pointer;
 }
 .level + .level {
@@ -517,6 +517,15 @@ legend {
   }
   .eyebrow-rest {
     display: none;
+  }
+  /* Extra-large text: three levels don't fit side by side, so stack them (no broken words). */
+  :root[data-text="xlarge"] .levels-row {
+    grid-template-columns: 1fr;
+    border-radius: 16px;
+  }
+  :root[data-text="xlarge"] .level + .level {
+    border-left: 0;
+    border-top: 1px solid var(--line);
   }
   .app-header h1 {
     position: absolute;
