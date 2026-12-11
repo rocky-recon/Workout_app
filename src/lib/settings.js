@@ -35,9 +35,11 @@ export function sanitizeSettings(raw) {
 }
 
 /** Reads saved settings. Storage can be blocked or full, so every failure means "defaults". */
-export function loadSettings(storage = globalThis.localStorage) {
+// Even *reading* window.localStorage throws when the browser blocks storage (all cookies
+// blocked, or a frame inside another site), so it is looked up inside the try.
+export function loadSettings(storage) {
   try {
-    const text = storage?.getItem(STORAGE_KEY);
+    const text = (storage ?? globalThis.localStorage)?.getItem(STORAGE_KEY);
     if (!text || text.length > 2000) return { ...DEFAULTS };
     return sanitizeSettings(JSON.parse(text));
   } catch {
@@ -45,9 +47,9 @@ export function loadSettings(storage = globalThis.localStorage) {
   }
 }
 
-export function saveSettings(settings, storage = globalThis.localStorage) {
+export function saveSettings(settings, storage) {
   try {
-    storage?.setItem(STORAGE_KEY, JSON.stringify(sanitizeSettings(settings)));
+    (storage ?? globalThis.localStorage)?.setItem(STORAGE_KEY, JSON.stringify(sanitizeSettings(settings)));
   } catch {
     // Private browsing or a full quota: the app still works, settings just won't persist.
   }

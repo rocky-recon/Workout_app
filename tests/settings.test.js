@@ -48,3 +48,22 @@ test("applySettings writes only allow-listed data attributes", () => {
   st.applySettings({ theme: "javascript:alert(1)" }, root);
   assert.equal(root.dataset.theme, undefined);
 });
+
+test("blocked browser storage falls back to defaults instead of crashing the page", () => {
+  // Reading window.localStorage itself throws when storage is blocked (all cookies blocked, or
+  // the app inside another site's frame). That used to blank the whole page.
+  const before = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    get() {
+      throw new DOMException("The operation is insecure.", "SecurityError");
+    },
+  });
+  try {
+    assert.deepEqual(st.loadSettings(), { ...st.DEFAULTS });
+    assert.doesNotThrow(() => st.saveSettings({ ...st.DEFAULTS }));
+  } finally {
+    if (before) Object.defineProperty(globalThis, "localStorage", before);
+    else delete globalThis.localStorage;
+  }
+});
