@@ -3,7 +3,7 @@ import { SOURCES } from "../data/workouts.js";
 import { workoutTypes } from "../lib/tags.js";
 import { LABELS } from "../lib/settings.js";
 import { SCALE, canAutoScale } from "../lib/scale.js";
-import { blockLines, isScaled } from "../lib/wod.js";
+import { blockLines, isMaxEffort, isScaled } from "../lib/wod.js";
 
 // Says exactly what changed, so nobody wonders why the numbers differ from a friend's.
 // writtenPerLevel: the program wrote some sections for each level (CrossFit Football strength).
@@ -52,6 +52,12 @@ export default function WorkoutCard({ workout, level }) {
               writtenPerLevel: workout.blocks.some((block) => !Array.isArray(block.lines)),
               autoScaled: autoScale && canAutoScale(workout),
             })}
+          </p>
+        )}
+        {level === "amateur" && isMaxEffort(workout, level) && (
+          <p className="scale-note">
+            Max-effort day: work up to a heavy single you can lift with clean form, then stop.
+            No need to chase an all-time max.
           </p>
         )}
       </header>

@@ -23,6 +23,8 @@ blends historic CrossFit Football and Horseman programming.
       CrossFit Football's per-level strength work is shown as written. Time, distance,
       weight, percentage work and rounds set by the clock never change
       (rules and examples in `src/lib/scale.js`)
+- [x] Max-effort days: when the Amateur version asks for a one-rep max, the card suggests a
+      heavy single with clean form instead of an all-time max
 - [ ] Map runs (MapLibre + OpenFreeMap, free and keyless)
 - [x] Unit tests in the repo (`npm test`, Node's built-in runner); deploys only if they pass
 - [x] GitHub Pages deployment

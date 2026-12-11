@@ -122,6 +122,18 @@ test("plan: the order is shuffled, not the file order", () => {
   assert.notDeepEqual(order, wod.shuffledOrder(50, "conditioning:1"));
 });
 
+test("max effort: a true 1RM counts, a percentage of one does not, and levels are respected", () => {
+  const one = (lines) => ({ blocks: [{ heading: "Strength", lines }] });
+  assert.equal(wod.isMaxEffort(one(["Work up to 1RM DL"]), "amateur"), true);
+  assert.equal(wod.isMaxEffort(one(["Squat 1 RM"]), "amateur"), true);
+  assert.equal(wod.isMaxEffort(one(["3x Press @ 75-80% 1RM"]), "amateur"), false);
+  const perLevel = one({ amateur: ["Press 3×5"], bro: ["Press 1 RM"], athlete: ["Press 1 RM"] });
+  assert.equal(wod.isMaxEffort(perLevel, "amateur"), false);
+  assert.equal(wod.isMaxEffort(perLevel, "bro"), true);
+  assert.equal(wod.isMaxEffort(wod.REST_DAY, "amateur"), false);
+  assert.equal(wod.isMaxEffort(null, "amateur"), false);
+});
+
 test("data: 393 workouts, unique ids, valid source and focus", () => {
   const FOCI = new Set(["Strength", "Conditioning", "Run", "Recovery"]);
   assert.equal(WORKOUTS.length, 393);

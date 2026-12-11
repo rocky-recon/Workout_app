@@ -63,6 +63,18 @@ export function blockLines(block, level, autoScale = false) {
   return autoScale && Array.isArray(block?.lines) ? scaleLines(lines, level) : lines;
 }
 
+// A true max ("Squat 1 RM", "Work up to 1RM DL"), not a percentage of one ("@ 75% 1RM").
+const MAX_EFFORT = /\b1\s?RM\b/i;
+
+/** True when the lines shown at this level ask for a one-rep max. */
+export function isMaxEffort(workout, level) {
+  return Boolean(
+    workout?.blocks?.some((block) =>
+      linesForLevel(block, level).some((line) => MAX_EFFORT.test(line) && !line.includes("%"))
+    )
+  );
+}
+
 /** True when the workout changes with the level, either written per level or auto-scaled. */
 export function isScaled(workout, autoScale = false) {
   const writtenPerLevel = Boolean(workout?.blocks?.some((block) => !Array.isArray(block.lines)));
