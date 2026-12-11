@@ -130,6 +130,12 @@ test("data: no invisible placeholder characters", () => {
   assert.equal(/[￼​-‍﻿]/.test(JSON.stringify(WORKOUTS)), false);
 });
 
+test("data: no leftovers from the original blog (session dates, 'post to comments')", () => {
+  const text = JSON.stringify(WORKOUTS);
+  assert.equal(/\b20\d\d-\d\d-\d\d\b/.test(text), false);
+  assert.equal(/to comments/i.test(text), false);
+});
+
 test("data: Horseman titles are neutral '<Category> <n>' names", () => {
   for (const w of WORKOUTS.filter((x) => x.source === "horseman")) {
     assert.match(w.title, /^[A-Z][A-Za-z ]+( \d+)?$/, w.id);
