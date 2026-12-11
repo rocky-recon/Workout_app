@@ -653,6 +653,28 @@ legend {
   color: var(--muted);
 }
 
+/* Placeholders for features not connected yet */
+.coming-soon {
+  padding: 1rem 1.1rem;
+}
+.coming-soon h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+  color: var(--text);
+}
+.coming-soon p,
+.coming-soon ul {
+  margin: 0;
+  color: var(--muted);
+}
+.coming-soon ul {
+  margin-top: 0.4rem;
+  padding-left: 1.2rem;
+}
+.coming-soon .pill {
+  margin-left: 0.4rem;
+}
+
 .scale-note {
   margin: 0.5rem 0 0;
   font-size: 0.85rem;
