@@ -9,8 +9,8 @@
 export const RAISE = Object.freeze([
   "Easy jog – 3 minutes, at a pace where you can talk",
   "Jump rope – 2 minutes of easy bounces",
-  "Row – 3 minutes, easy pace",
-  "Bike – 3 minutes, easy pace",
+  "Row – 3 minutes, easy pace (no rower: any easy cardio)",
+  "Bike – 3 minutes, easy pace (no bike: any easy cardio)",
   "Jumping jacks then high knees – 1 minute each",
   "Brisk walk with big arm swings – 3 minutes",
   "Shadow boxing in place – 2 minutes, light and loose",
@@ -48,15 +48,22 @@ export const ACTIVATE = Object.freeze([
 /**
  * Stability-ball swap for step 3, for anyone who has a ball. Three a day.
  * Inspired by the Dynamic Workout System (ProBodX) by Marinovich & Heus; see BALL_CREDIT.
+ * `easy: true` moves keep you supported on the ball or the floor; the Amateur level only
+ * gets those. The others need more balance and control (or a weight overhead).
  */
 export const BALL = Object.freeze([
-  "Straight-arm lift – lie face down over the ball, arms straight, and raise them overhead by drawing your shoulder blades down and back – 10",
-  "Swimmer – face down over the ball, reach one arm and the opposite leg long, then switch – 10 each side",
-  "Pullover – upper back on the ball, hips up, lower a light weight behind your head with straight arms and bring it back – 10",
-  "Knee tuck – push-up position with your shins on the ball, roll your knees to your chest – 10",
-  "Hip twist – on your back with your legs on the ball, rock your knees side to side, shoulders flat – 10 each side",
-  "Kickback – face down over the ball, hands on the floor, raise one straight leg by squeezing the glute – 10 each side",
+  { easy: true, text: "Straight-arm lift – lie face down over the ball, arms straight, and raise them overhead by drawing your shoulder blades down and back – 10" },
+  { easy: true, text: "Swimmer – face down over the ball, reach one arm and the opposite leg long, then switch – 10 each side" },
+  { easy: false, text: "Pullover – upper back on the ball, hips up, lower a light weight behind your head with straight arms and bring it back – 10" },
+  { easy: false, text: "Knee tuck – push-up position with your shins on the ball, roll your knees to your chest – 10" },
+  { easy: true, text: "Hip twist – on your back with your legs on the ball, rock your knees side to side, shoulders flat – 10 each side" },
+  { easy: true, text: "Kickback – face down over the ball, hands on the floor, raise one straight leg by squeezing the glute – 10 each side" },
 ]);
+
+/** The ball moves offered at a level: Amateur gets only the easy ones. */
+export function ballMovesFor(level) {
+  return BALL.filter((move) => level !== "amateur" || move.easy).map((move) => move.text);
+}
 
 export const BALL_TIP =
   "Pick a ball that puts your hips and knees at about 90° when you sit on it, and keep it away from furniture.";

@@ -5,7 +5,7 @@ import { LABELS } from "../lib/settings.js";
 import { SCALE, canAutoScale } from "../lib/scale.js";
 import { REST_DAY, blockLines, isMaxEffort, isScaled } from "../lib/wod.js";
 import { warmupForDate } from "../lib/warmup.js";
-import { WARMUP_TAB } from "../lib/tabs.js";
+import { WARMUP_TAB, cardTabs } from "../lib/tabs.js";
 import Warmup from "./Warmup.jsx";
 import WorkoutTabs from "./WorkoutTabs.jsx";
 
@@ -39,19 +39,20 @@ export default function WorkoutCard({ workout, level, date }) {
   const warmup = date ? warmupForDate(date, workout, level) : null;
 
   // One tab per part of the day: the warm-up (none on rest days), then each section.
-  const sections = [
-    ...(warmup ? [{ label: WARMUP_TAB, content: <Warmup warmup={warmup} /> }] : []),
-    ...workout.blocks.map((block) => ({
-      label: block.heading,
-      content: (
+  const offset = warmup ? 1 : 0;
+  const sections = cardTabs(workout, Boolean(warmup)).map((label, i) => ({
+    label,
+    content:
+      label === WARMUP_TAB ? (
+        <Warmup warmup={warmup} />
+      ) : (
         <ul>
-          {blockLines(block, level, autoScale).map((line, i) => (
-            <li key={i}>{line}</li>
+          {blockLines(workout.blocks[i - offset], level, autoScale).map((line, j) => (
+            <li key={j}>{line}</li>
           ))}
         </ul>
       ),
-    })),
-  ];
+  }));
 
   return (
     <article className="workout-card" aria-labelledby="wod-title">

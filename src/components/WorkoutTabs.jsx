@@ -68,7 +68,12 @@ export default function WorkoutTabs({ sections }) {
             hidden={s.label !== current}
             className="workout-block tabpanel"
           >
-            {s.label === current && s.content}
+            {s.label === current && (
+              <>
+                <h3 className="sr-only">{s.label}</h3>
+                {s.content}
+              </>
+            )}
           </div>
         );
       })}

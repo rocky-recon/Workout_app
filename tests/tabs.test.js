@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import * as tabs from "../src/lib/tabs.js";
 import { WORKOUTS } from "../src/data/workouts.js";
 
@@ -33,4 +34,9 @@ test("every workout gets unique, id-safe tabs", () => {
     assert.equal(new Set(ids).size, ids.length, w.id);
     for (const id of ids) assert.match(id, /^[a-z0-9]+(-[a-z0-9]+)*$/, w.id);
   }
+});
+
+test("the card builds its tabs with cardTabs, and each panel has a heading", () => {
+  assert.match(readFileSync("src/components/WorkoutCard.jsx", "utf8"), /cardTabs\(workout/);
+  assert.match(readFileSync("src/components/WorkoutTabs.jsx", "utf8"), /<h3 className="sr-only">/);
 });

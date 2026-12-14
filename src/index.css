@@ -804,13 +804,6 @@ legend {
   margin: 0 0 0.3rem;
   font-weight: 700;
 }
-.warmup .warmup-label + ul li,
-.warmup-ball li {
-  padding: 0.5rem 0.85rem;
-  background: var(--surface-2);
-  border-radius: 10px;
-  font-size: 1rem;
-}
 .warmup ul {
   margin: 0;
   padding: 0;
