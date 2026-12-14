@@ -196,7 +196,7 @@ src/
   components/WeekStrip.jsx     Mon–Sun day picker with focus icons
   components/LevelToggle.jsx   Amateur / Bro / Athlete
   components/SettingsPanel.jsx display settings
-  components/WorkoutCard.jsx   renders one workout at the chosen level
+  components/WorkoutCard.jsx   the main card: day and level pickers, then the workout
   components/WorkoutTabs.jsx   the card's sections as accessible tabs
   components/Warmup.jsx        the day's warm-up (the Warm-up tab)
   components/Journal.jsx       journal card; loads the journal only when opened

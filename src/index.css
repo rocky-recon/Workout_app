@@ -292,8 +292,6 @@ svg {
 }
 
 .panel,
-.week,
-.levels,
 .workout-card {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -306,7 +304,6 @@ svg {
 .week {
   display: grid;
   gap: 0.5rem;
-  padding: 0.5rem 0.6rem;
 }
 
 .week-head {
@@ -411,7 +408,8 @@ legend {
 }
 
 .levels {
-  padding: 0.4rem 0.6rem 0.6rem;
+  padding: 0;
+  border: 0;
 }
 /* One slim segmented row. The radio inputs cover each segment (invisible but real), so
    tapping anywhere works and keyboard focus and screen readers behave like radios. */
@@ -653,13 +651,6 @@ legend {
   gap: 0.75rem;
   padding-bottom: 1.25rem;
   border-bottom: 1px solid var(--line);
-}
-.card-controls .week,
-.card-controls .levels {
-  border: 0;
-  border-radius: 0;
-  background: none;
-  padding: 0;
 }
 
 .workout-card.empty {
