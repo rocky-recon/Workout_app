@@ -4,7 +4,10 @@ import { workoutTypes } from "../lib/tags.js";
 import { LABELS } from "../lib/settings.js";
 import { SCALE, canAutoScale } from "../lib/scale.js";
 import { REST_DAY, blockLines, isMaxEffort, isScaled } from "../lib/wod.js";
+import { warmupForDate } from "../lib/warmup.js";
+import { WARMUP_TAB } from "../lib/tabs.js";
 import Warmup from "./Warmup.jsx";
+import WorkoutTabs from "./WorkoutTabs.jsx";
 
 // Says exactly what changed, so nobody wonders why the numbers differ from a friend's.
 // writtenPerLevel: the program wrote some sections for each level (CrossFit Football strength).
@@ -33,6 +36,22 @@ export default function WorkoutCard({ workout, level, date }) {
   const types = workoutTypes(workout);
   const autoScale = Boolean(SOURCES[workout.source]?.autoScale);
   const scaled = isScaled(workout, autoScale);
+  const warmup = date ? warmupForDate(date, workout, level) : null;
+
+  // One tab per part of the day: the warm-up (none on rest days), then each section.
+  const sections = [
+    ...(warmup ? [{ label: WARMUP_TAB, content: <Warmup warmup={warmup} /> }] : []),
+    ...workout.blocks.map((block) => ({
+      label: block.heading,
+      content: (
+        <ul>
+          {blockLines(block, level, autoScale).map((line, i) => (
+            <li key={i}>{line}</li>
+          ))}
+        </ul>
+      ),
+    })),
+  ];
 
   return (
     <article className="workout-card" aria-labelledby="wod-title">
@@ -65,18 +84,7 @@ export default function WorkoutCard({ workout, level, date }) {
         )}
       </header>
 
-      {date && <Warmup date={date} workout={workout} level={level} />}
-
-      {workout.blocks.map((block) => (
-        <section className="workout-block" key={block.heading}>
-          <h3>{block.heading}</h3>
-          <ul>
-            {blockLines(block, level, autoScale).map((line, i) => (
-              <li key={i}>{line}</li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      <WorkoutTabs sections={sections} />
 
       {workout.run && (
         <aside className="run-callout" aria-label="Run">

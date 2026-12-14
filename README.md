@@ -27,7 +27,9 @@ blends historic CrossFit Football and Horseman programming.
       (rules and examples in `src/lib/scale.js`)
 - [x] Max-effort days: when the Amateur version asks for a one-rep max, the card suggests a
       heavy single with clean form instead of an all-time max
-- [x] Daily warm-up (about 10 minutes) at the top of each workout: raise, mobilize,
+- [x] One workout card with tabs: Warm-up, then each section of the day (Strength,
+      Conditioning, Part 1, ...). Arrow keys move between tabs; rest days show one section
+- [x] Daily warm-up (about 10 minutes) in the Warm-up tab: raise, mobilize,
       activate, then a primer that fits the day (ramp-up sets, an easy round, or run drills),
       with an optional stability-ball swap. It changes every day like the workout
 - [x] Training journal: sign-in with two-step verification, one entry per day, delete
@@ -194,7 +196,8 @@ src/
   components/LevelToggle.jsx   Amateur / Bro / Athlete
   components/SettingsPanel.jsx display settings
   components/WorkoutCard.jsx   renders one workout at the chosen level
-  components/Warmup.jsx        the day's warm-up, collapsed on the workout card
+  components/WorkoutTabs.jsx   the card's sections as accessible tabs
+  components/Warmup.jsx        the day's warm-up (the Warm-up tab)
   components/Journal.jsx       journal card; loads the journal only when opened
   components/JournalPanel.jsx  sign-in, two-step verification, daily entry, account
   components/Icons.jsx         small inline SVG icons
@@ -202,6 +205,7 @@ src/
   lib/settings.js              settings allow-list, load/save, validation
   lib/wod.js                   workout-of-the-day and week logic
   lib/warmup.js                picks the day's warm-up (seeded by date)
+  lib/tabs.js                  tab order, picked tab and keyboard moves
   lib/journal.js               journal settings and checks (public Supabase values)
   lib/supabaseClient.js        the one Supabase client
   data/workouts.js             workout library and credit line

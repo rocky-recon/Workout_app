@@ -1,19 +1,11 @@
 import { BALL_CREDIT, BALL_TIP } from "../data/warmups.js";
-import { warmupForDate } from "../lib/warmup.js";
 
-// The day's warm-up, collapsed at the top of the workout card. It changes every day like
-// the workout; the picking rules are in src/lib/warmup.js. Nothing shows on rest days.
-export default function Warmup({ date, workout, level }) {
-  const warmup = warmupForDate(date, workout, level);
-  if (!warmup) return null;
-
+// The day's warm-up, shown in the Warm-up tab of the workout card. It changes every day
+// like the workout; the picking rules are in src/lib/warmup.js.
+export default function Warmup({ warmup }) {
   return (
-    <details className="warmup">
-      <summary>
-        <span>
-          Warm-up <span className="warmup-time">· about {warmup.recovery ? 6 : 10} min</span>
-        </span>
-      </summary>
+    <div className="warmup">
+      <p className="warmup-time">About {warmup.recovery ? 6 : 10} minutes</p>
       {warmup.note && <p className="warmup-label">{warmup.note}</p>}
       <ol>
         {warmup.steps.map((step, i) => (
@@ -41,6 +33,6 @@ export default function Warmup({ date, workout, level }) {
           <p>{BALL_CREDIT}</p>
         </details>
       )}
-    </details>
+    </div>
   );
 }
