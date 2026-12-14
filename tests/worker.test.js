@@ -97,6 +97,8 @@ test("a good route request adds the key server side and returns a trimmed route"
   const { url, init } = ors.calls[0];
   assert.equal(url, "https://api.heigit.org/openrouteservice/v2/directions/foot-walking/geojson");
   assert.equal(init.headers.Authorization, KEY);
+  // The directions endpoint answers 406 to application/json (checked live 2026-12-14).
+  assert.equal(init.headers.Accept, "application/geo+json");
   const sent = JSON.parse(init.body);
   assert.deepEqual(sent.coordinates, [[-120.66, 35.28]]);
   assert.deepEqual(sent.options.round_trip, { length: 5000, points: 4, seed: 3 });
@@ -178,6 +180,11 @@ test("place search sends a bounded query near SLO and returns trimmed places", a
   assert.equal(sent.searchParams.get("text"), "Pismo Beach");
   assert.equal(sent.searchParams.get("api_key"), null);
   assert.equal(ors.calls[0].init.headers.Authorization, KEY);
+  assert.equal(ors.calls[0].init.headers.Accept, "application/json");
+
+  const failed = await handle(new Request("https://w.example/places?q=Pismo", { headers: { Origin: SITE } }), env(), fakeOrs({}, 500));
+  assert.equal(failed.status, 502);
+  assert.deepEqual(await failed.json(), { error: "Could not search places right now." });
 
   const short = await handle(new Request("https://w.example/places?q=a", { headers: { Origin: SITE } }), env(), fakeOrs());
   assert.equal(short.status, 400);

@@ -110,15 +110,22 @@ export function trimPlaces(data) {
   return out;
 }
 
-async function callOrs(fetchImpl, url, init, key) {
+// Each upstream wants its own Accept type: the directions endpoint answers 406 to
+// application/json and only serves application/geo+json; place search answers JSON.
+const UPSTREAM = Object.freeze({
+  route: { accept: "application/geo+json", failed: "Could not get a route for that spot." },
+  places: { accept: "application/json", failed: "Could not search places right now." },
+});
+
+async function callOrs(fetchImpl, url, init, key, upstream) {
   try {
     const res = await fetchImpl(url, {
       ...init,
-      headers: { ...(init.headers ?? {}), Authorization: key, Accept: "application/json" },
+      headers: { ...(init.headers ?? {}), Authorization: key, Accept: upstream.accept },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (res.status === 429) return { error: 503, message: "Route service is busy. Try again later." };
-    if (!res.ok) return { error: 502, message: "Could not get a route for that spot." };
+    if (!res.ok) return { error: 502, message: upstream.failed };
     return { data: await res.json() };
   } catch {
     return { error: 504, message: "Route service did not answer. Try again." };
@@ -177,6 +184,7 @@ export async function handle(request, env, fetchImpl = fetch) {
         }),
       },
       env.ORS_KEY,
+      UPSTREAM.route,
     );
     if (r.error) return json(r.error, { error: r.message }, allowed);
     const route = trimRoute(r.data);
@@ -195,7 +203,7 @@ export async function handle(request, env, fetchImpl = fetch) {
     "focus.point.lat": String(FOCUS.lat),
     "focus.point.lon": String(FOCUS.lon),
   });
-  const r = await callOrs(fetchImpl, `${GEOCODE}/search?${params}`, { method: "GET" }, env.ORS_KEY);
+  const r = await callOrs(fetchImpl, `${GEOCODE}/search?${params}`, { method: "GET" }, env.ORS_KEY, UPSTREAM.places);
   if (r.error) return json(r.error, { error: r.message }, allowed);
   return json(200, { places: trimPlaces(r.data) }, allowed);
 }
