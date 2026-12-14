@@ -8,7 +8,7 @@
 // Shape of each workout:
 // {
 //   id:     unique string, e.g. "cfb-01-w1-d1" or "hm-circuit-3"
-//   source: "crossfit-football" | "horseman"  (key into SOURCES below)
+//   source: "crossfit-football" | "horseman" | "slo-drip"  (key into SOURCES below)
 //   title:  short name shown as the heading
 //   focus:  "Strength" | "Conditioning" | "Run" | "Recovery"  (picks the icon)
 //   blocks: [{ heading: "Strength", lines: [...] }, ...]
@@ -19,6 +19,7 @@
 // }
 
 import generated from "./workouts.generated.json" with { type: "json" };
+import { SLO_WORKOUTS } from "./ballRoutine.js";
 
 // autoScale: sections written once for everyone get their rep and round counts scaled to
 // the chosen level in code (src/lib/scale.js). Sections a program writes per level (CrossFit
@@ -26,9 +27,11 @@ import generated from "./workouts.generated.json" with { type: "json" };
 export const SOURCES = {
   "crossfit-football": { label: "CrossFit Football", autoScale: true },
   horseman: { label: "Horseman", autoScale: true },
+  // Written for this app (src/data/ballRoutine.js); levels are written out where they differ.
+  "slo-drip": { label: "SLO Drip", autoScale: false },
 };
 
-export const WORKOUTS = generated;
+export const WORKOUTS = [...generated, ...SLO_WORKOUTS];
 
 export const CREDIT =
   "Workouts adapted from historic CrossFit Football programming and the Horseman military " +

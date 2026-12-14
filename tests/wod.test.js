@@ -108,10 +108,10 @@ test("plan: the same workout never comes up twice in a row for a kind of day (20
   }
 });
 
-test("plan: Sunday recovery alternates Horseman's two recovery sessions", () => {
-  const sundays = [13, 20, 27].map((d) => wod.workoutForDate(WORKOUTS, new Date(2026, 11, d)).id);
-  assert.deepEqual(new Set(sundays), new Set(["hm-recovery-1", "hm-recovery-2"]));
-  assert.notEqual(sundays[0], sundays[1]);
+test("plan: Sunday recovery rotates the two Horseman sessions and the ball routine", () => {
+  const sundays = Array.from({ length: 12 }, (_, i) => wod.workoutForDate(WORKOUTS, new Date(2026, 11, 13 + 7 * i)).id);
+  assert.deepEqual(new Set(sundays), new Set(["hm-recovery-1", "hm-recovery-2", "slo-ball-1"]));
+  for (let i = 1; i < sundays.length; i++) assert.notEqual(sundays[i], sundays[i - 1], `week ${i}`);
 });
 
 test("plan: the schedule does not depend on the order of the data file", () => {
@@ -142,9 +142,9 @@ test("max effort: a true 1RM counts, a percentage of one does not, and levels ar
   assert.equal(wod.isMaxEffort(null, "amateur"), false);
 });
 
-test("data: 393 workouts, unique ids, valid source and focus", () => {
+test("data: 394 workouts (393 converted + 1 SLO Drip), unique ids, valid source and focus", () => {
   const FOCI = new Set(["Strength", "Conditioning", "Run", "Recovery"]);
-  assert.equal(WORKOUTS.length, 393);
+  assert.equal(WORKOUTS.length, 394);
   assert.equal(new Set(WORKOUTS.map((w) => w.id)).size, WORKOUTS.length);
   for (const w of WORKOUTS) {
     assert.ok(SOURCES[w.source], w.id);

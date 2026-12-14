@@ -16,7 +16,8 @@ blends historic CrossFit Football and Horseman programming.
 - [x] Training level toggle: Amateur, Bro, Athlete (saved on this device)
 - [x] Display settings: device / dark / light / high-contrast colors, text size,
       easier-to-read text, reduce motion
-- [x] Workout library: 263 CrossFit Football days (scaled by level) and 130 Horseman sessions
+- [x] Workout library: 263 CrossFit Football days (scaled by level), 130 Horseman sessions
+      and SLO Drip's own stability-ball recovery routine
 - [x] Workout-type tags on each card (e.g. Conditioning · Strength), main focus first
 - [x] Weekly plan: 3 lifting days, 2 conditioning days, a rest day and a recovery day,
       with workouts drawn in a seeded random order
@@ -85,7 +86,7 @@ also stay easy to tell apart with color blindness, unlike red and green.
 | Thu | Lift | CrossFit Football strength days |
 | Fri | Cardio | Horseman job-specific and endurance work |
 | Sat | Lift | Horseman strength and power |
-| Sun | Recovery | Horseman recovery sessions (recovery-pace rowing, or easy movement) |
+| Sun | Recovery | Horseman recovery sessions (recovery-pace rowing, or easy movement) and the stability-ball routine |
 
 No two lifting days fall back to back. Each group is drawn in a shuffled order seeded
 from the group name and cycle number, so days feel random, yet the same date always
@@ -211,6 +212,7 @@ src/
   lib/supabaseClient.js        the one Supabase client
   data/workouts.js             workout library and credit line
   data/warmups.js              warm-up moves and the ball-moves credit
+  data/ballRoutine.js          SLO Drip's own workouts (the stability-ball routine)
   data/workouts.generated.json  converted workouts (see "Workout data" below)
 worker/
   src/index.js                 route proxy (Cloudflare Worker), holds no secrets

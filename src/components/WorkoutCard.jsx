@@ -12,10 +12,12 @@ import WorkoutTabs from "./WorkoutTabs.jsx";
 // Says exactly what changed, so nobody wonders why the numbers differ from a friend's.
 // writtenPerLevel: the program wrote some sections for each level (CrossFit Football strength).
 // autoScaled: some sections are scaled in code (see src/lib/scale.js).
-function scaleNote(level, { writtenPerLevel = false, autoScaled = false } = {}) {
+// own: for SLO Drip's own workouts, the headings of the sections written per level.
+function scaleNote(level, { writtenPerLevel = false, autoScaled = false, own = null } = {}) {
   if (level === "athlete") return "Athlete: done as written.";
   const name = LABELS.level[level] ?? LABELS.level.amateur;
   const percent = Math.round((SCALE[level] ?? SCALE.amateur) * 100);
+  if (own?.length) return `${name}: ${own.join(" and ")} is written for ${name}; the rest is the same for everyone.`;
   if (!autoScaled) return `${name}: written for this level by the program.`;
   const what = writtenPerLevel
     ? `strength is written for ${name}; the rest is about ${percent}% of the reps and rounds`
@@ -79,6 +81,10 @@ export default function WorkoutCard({ workout, level, date, controls }) {
             {scaleNote(level, {
               writtenPerLevel: workout.blocks.some((block) => !Array.isArray(block.lines)),
               autoScaled: autoScale && canAutoScale(workout),
+              own:
+                workout.source === "slo-drip"
+                  ? workout.blocks.filter((b) => !Array.isArray(b.lines)).map((b) => b.heading.toLowerCase())
+                  : null,
             })}
           </p>
         )}

@@ -110,9 +110,9 @@ export const POOLS = Object.freeze({
     ["circuit", "power-endurance", "density", "accumulation", "progression", "volume-challenge", "breathing-ladder"].includes(hmCategory(w)),
   // Horseman job-specific work and long endurance sessions.
   "job-specific": (w) => ["job-specific", "endurance"].includes(hmCategory(w)),
-  // Horseman's recovery sessions: recovery-pace rowing with light volume, or easy
-  // low-heart-rate movement.
-  recovery: (w) => hmCategory(w) === "recovery",
+  // Recovery sessions: Horseman's recovery-pace rowing or easy low-heart-rate movement,
+  // and SLO Drip's stability-ball routine.
+  recovery: (w) => hmCategory(w) === "recovery" || (w.source === "slo-drip" && w.focus === "Recovery"),
 });
 
 /** Monday first. `pool: null` is a rest day. */
