@@ -8,6 +8,7 @@ import Journal from "./components/Journal.jsx";
 import { useSettings } from "./hooks/useSettings.js";
 import { useToday } from "./hooks/useToday.js";
 import { CREDIT, WORKOUTS } from "./data/workouts.js";
+import { BALL_CREDIT } from "./data/warmups.js";
 import { addDays, isSameDay, workoutForDate } from "./lib/wod.js";
 import { swipeDirection } from "./lib/swipe.js";
 
@@ -68,7 +69,7 @@ export default function App() {
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerCancel}
         >
-          <WorkoutCard workout={workout} level={settings.level} />
+          <WorkoutCard workout={workout} level={settings.level} date={date} />
         </div>
         <DemosComingSoon />
         <Journal date={date} workout={workout} level={settings.level} />
@@ -76,6 +77,7 @@ export default function App() {
 
       <footer className="app-footer">
         <p>{CREDIT}</p>
+        <p>{BALL_CREDIT} Not affiliated with or endorsed by them.</p>
         <p>Scale every workout to your own ability and stop if something hurts. This is not medical advice.</p>
       </footer>
     </div>

@@ -4,6 +4,7 @@ import { workoutTypes } from "../lib/tags.js";
 import { LABELS } from "../lib/settings.js";
 import { SCALE, canAutoScale } from "../lib/scale.js";
 import { REST_DAY, blockLines, isMaxEffort, isScaled } from "../lib/wod.js";
+import Warmup from "./Warmup.jsx";
 
 // Says exactly what changed, so nobody wonders why the numbers differ from a friend's.
 // writtenPerLevel: the program wrote some sections for each level (CrossFit Football strength).
@@ -19,7 +20,7 @@ function scaleNote(level, { writtenPerLevel = false, autoScaled = false } = {}) 
   return `${name}: ${what}. Times and distances stay as written. Use a weight you can move with good form.`;
 }
 
-export default function WorkoutCard({ workout, level }) {
+export default function WorkoutCard({ workout, level, date }) {
   if (!workout) {
     return (
       <article className="workout-card empty">
@@ -63,6 +64,8 @@ export default function WorkoutCard({ workout, level }) {
           </p>
         )}
       </header>
+
+      {date && <Warmup date={date} workout={workout} level={level} />}
 
       {workout.blocks.map((block) => (
         <section className="workout-block" key={block.heading}>

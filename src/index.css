@@ -743,6 +743,79 @@ legend {
   color: var(--muted);
 }
 
+/* Warm-up: collapsed at the top of the workout card, changes every day */
+.warmup {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0 1rem;
+}
+.warmup > summary {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  text-transform: var(--heading-case);
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  cursor: pointer;
+}
+/* A plus/minus sign so the collapsed bars look tappable */
+.warmup summary::after {
+  content: "+";
+  margin-left: auto;
+  padding-left: 0.75rem;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--accent);
+}
+.warmup details[open] > summary::after,
+.warmup[open] > summary::after {
+  content: "\2212";
+}
+.warmup-time {
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.warmup[open] {
+  padding-bottom: 1rem;
+}
+.warmup ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.75rem;
+}
+.warmup-label {
+  margin: 0 0 0.3rem;
+  font-weight: 700;
+}
+.warmup ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.3rem;
+}
+.warmup-ball {
+  margin-top: 0.85rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.25rem;
+}
+.warmup-ball > summary {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+.warmup-ball p {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
 .workout-notes {
   margin: 0;
   font-size: 0.9rem;

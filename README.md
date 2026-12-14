@@ -5,6 +5,8 @@ blends historic CrossFit Football and Horseman programming.
 
 > Workouts are adapted from historic CrossFit Football programming and the Horseman military
 > fitness program (which itself draws on Gym Jones, Mountain Athlete, CrossFit and Dan John).
+> Stability-ball warm-up moves are inspired by the Dynamic Workout System (ProBodX) by
+> Marinovich & Heus.
 > This is a portfolio project, not affiliated with or endorsed by any of them.
 
 ## Status
@@ -25,6 +27,9 @@ blends historic CrossFit Football and Horseman programming.
       (rules and examples in `src/lib/scale.js`)
 - [x] Max-effort days: when the Amateur version asks for a one-rep max, the card suggests a
       heavy single with clean form instead of an all-time max
+- [x] Daily warm-up (about 10 minutes) at the top of each workout: raise, mobilize,
+      activate, then a primer that fits the day (ramp-up sets, an easy round, or run drills),
+      with an optional stability-ball swap. It changes every day like the workout
 - [x] Training journal: sign-in with two-step verification, one entry per day, delete
       your account and every entry from the app (invite-only while in testing)
 - [ ] Map runs (MapLibre + OpenFreeMap, free and keyless)
@@ -189,15 +194,18 @@ src/
   components/LevelToggle.jsx   Amateur / Bro / Athlete
   components/SettingsPanel.jsx display settings
   components/WorkoutCard.jsx   renders one workout at the chosen level
+  components/Warmup.jsx        the day's warm-up, collapsed on the workout card
   components/Journal.jsx       journal card; loads the journal only when opened
   components/JournalPanel.jsx  sign-in, two-step verification, daily entry, account
   components/Icons.jsx         small inline SVG icons
   hooks/useSettings.js         settings state, saved and applied
   lib/settings.js              settings allow-list, load/save, validation
   lib/wod.js                   workout-of-the-day and week logic
+  lib/warmup.js                picks the day's warm-up (seeded by date)
   lib/journal.js               journal settings and checks (public Supabase values)
   lib/supabaseClient.js        the one Supabase client
   data/workouts.js             workout library and credit line
+  data/warmups.js              warm-up moves and the ball-moves credit
   data/workouts.generated.json  converted workouts (see "Workout data" below)
 worker/
   src/index.js                 route proxy (Cloudflare Worker), holds no secrets
