@@ -27,8 +27,9 @@ blends historic CrossFit Football and Horseman programming.
       (rules and examples in `src/lib/scale.js`)
 - [x] Max-effort days: when the Amateur version asks for a one-rep max, the card suggests a
       heavy single with clean form instead of an all-time max
-- [x] One workout card with tabs: Warm-up, then each section of the day (Strength,
-      Conditioning, Part 1, ...). Arrow keys move between tabs; rest days show one section
+- [x] One main card: the day picker and training level at the top, then the workout as
+      tabs: Warm-up, then each section of the day (Strength, Conditioning, Part 1, ...).
+      Arrow keys move between tabs; rest days show one section
 - [x] Daily warm-up (about 10 minutes) in the Warm-up tab: raise, mobilize,
       activate, then a primer that fits the day (ramp-up sets, an easy round, or run drills),
       with an optional stability-ball swap. It changes every day like the workout

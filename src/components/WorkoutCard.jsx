@@ -23,10 +23,14 @@ function scaleNote(level, { writtenPerLevel = false, autoScaled = false } = {}) 
   return `${name}: ${what}. Times and distances stay as written. Use a weight you can move with good form.`;
 }
 
-export default function WorkoutCard({ workout, level, date }) {
+// One main card: the day and level pickers (`controls`) on top, then the workout as tabs.
+export default function WorkoutCard({ workout, level, date, controls }) {
+  const top = controls ? <div className="card-controls">{controls}</div> : null;
+
   if (!workout) {
     return (
       <article className="workout-card empty">
+        {top}
         <h2>No workouts loaded yet</h2>
         <p>Add workouts to src/data/workouts.js to get a workout of the day.</p>
       </article>
@@ -56,6 +60,7 @@ export default function WorkoutCard({ workout, level, date }) {
 
   return (
     <article className="workout-card" aria-labelledby="wod-title">
+      {top}
       <header className="workout-head">
         <div className="tags">
           {types.map((type, i) => (

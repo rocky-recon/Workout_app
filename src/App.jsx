@@ -60,8 +60,6 @@ export default function App() {
       </header>
 
       <main className="app-main">
-        <WeekStrip date={date} today={today} onChange={setDate} />
-        <LevelToggle level={settings.level} onChange={(v) => updateSetting("level", v)} />
         <div
           id="wod"
           tabIndex={-1}
@@ -69,7 +67,17 @@ export default function App() {
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerCancel}
         >
-          <WorkoutCard workout={workout} level={settings.level} date={date} />
+          <WorkoutCard
+            workout={workout}
+            level={settings.level}
+            date={date}
+            controls={
+              <>
+                <WeekStrip date={date} today={today} onChange={setDate} />
+                <LevelToggle level={settings.level} onChange={(v) => updateSetting("level", v)} />
+              </>
+            }
+          />
         </div>
         <DemosComingSoon />
         <Journal date={date} workout={workout} level={settings.level} />
